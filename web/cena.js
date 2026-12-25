@@ -102,3 +102,13 @@ void main() {
   c += ponto * step(0.93, e) * (1.0 - smoothstep(-0.2, 0.1, sol)) * smoothstep(0.0, 0.25, d.y);
   cor = vec4(pow(c, vec3(1.0 / 2.2)), 1.0);
 }`;
+
+const LINHA_VS = `#version 300 es
+layout(location=0) in vec3 pos;
+uniform mat4 camera; uniform vec3 celula; uniform float folga;
+void main() { gl_Position = camera * vec4(celula + 0.5 + (pos - 0.5) * folga, 1.0); }`;
+
+const LINHA_FS = `#version 300 es
+precision highp float;
+uniform vec4 tinta; out vec4 cor;
+void main() { cor = tinta; }`;
