@@ -80,3 +80,10 @@ priv fn basalto(u: f64, v: f64) -> [f64; 3] {
     let risca: f64 = limitar(borda / 0.12, 0.45, 1.0)
     clarear(c, (1.06 - perto * 0.22 + (mancha(27, u, v, 20, 20) - 0.5) * 0.22) * risca)
 }
+
+/// Gemas cor de âmbar presas no basalto.
+priv fn cristal(u: f64, v: f64) -> [f64; 3] {
+    let (perto, borda, qual) = pedrinhas(28, u, v, 5, 5)
+    if qual < 0.45 || borda < 0.09 { return clarear(basalto(u, v), 0.85) }
+    misturar([255.0, 232.0, 150.0], [226.0, 128.0, 30.0], perto * 1.5 + (qual - 0.7) * 0.5)
+}
