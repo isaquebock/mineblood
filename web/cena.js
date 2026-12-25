@@ -1,10 +1,8 @@
-// Desenha com WebGL 2 as malhas que a Blood gera. Nenhuma textura: as cores saem do shader.
+// Desenha com WebGL 2 as malhas e as texturas que a Blood gera.
 import { eixos, perspectiva, vezes, visao } from './matriz.js';
 
 const CAMPO = 1.25;
 const NUMEROS = 8; // por vértice, como POR_VERTICE em jogo/malha.blood
-const paleta = new Float32Array(CORES.flatMap((c) => [1, 3, 5].map((i) => (parseInt(c.slice(i, i + 2), 16) / 255) ** 2.2)));
-
 const LADO = 256, PEDACO = 16, MAR = 20, AGUA = 10;
 const NEVOA = [70, 135];
 
@@ -293,12 +291,16 @@ export class Cena {
     return l / Math.max(a, 1);
   }
 
-  /** `mira` é a célula mirada, ou null; `progresso` vai de 0 a 1 enquanto ela quebra. */
-  desenhar({ olho, giro, inclinacao, hora, tempo, mira, progresso }) {
+  /**
+   * `mira` é a célula mirada, ou null; `progresso` vai de 0 a 1 enquanto ela quebra.
+   * `mao` é { tipo, golpe, ceu, quente }, e `estilhacos` uma lista de cubinhos.
+   */
+  desenhar({ olho, giro, inclinacao, hora, tempo, mira, progresso, submerso, mao, estilhacos }) {
     const { gl } = this;
     const proporcao = this.ajustarTamanho();
     const e = eixos(giro, inclinacao);
-    const camera = vezes(perspectiva(CAMPO, proporcao, 0.05, 260), visao(olho, e));
+    const lente = perspectiva(CAMPO, proporcao, 0.05, 260);
+    const camera = vezes(lente, visao(olho, e));
     const sol = Math.sin(hora * Math.PI * 2);
     gl.clear(gl.DEPTH_BUFFER_BIT);
 
@@ -311,22 +313,30 @@ export class Cena {
     gl.uniform2f(this.ceu.abertura, t * proporcao, t);
     gl.uniform1f(this.ceu.sol, sol);
     gl.uniform1f(this.ceu.hora, hora);
+    gl.uniform1f(this.ceu.submerso, submerso);
     gl.bindVertexArray(this.vazio);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
 
     gl.enable(gl.DEPTH_TEST);
     gl.useProgram(this.blocos.p);
     gl.uniformMatrix4fv(this.blocos.camera, false, camera);
-    gl.uniform3fv(this.blocos.paleta, paleta);
     gl.uniform3fv(this.blocos.olho, olho);
     gl.uniform1f(this.blocos.sol, sol);
     gl.uniform1f(this.blocos.tempo, tempo);
-    for (const m of this.malhas.values()) {
-      if (!m.n) continue;
-      gl.bindVertexArray(m.vao);
-      gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_INT, 0);
-    }
+    gl.uniform1f(this.blocos.submerso, submerso);
+    const visiveis = [...this.malhas].filter(([chave, m]) => m.n && (chave === 'mar' || aVista(m.centro, olho, e.tras, inclinacao))).map(([, m]) => m);
+    this.desenharMalhas(visiveis.filter((m) => !m.agua));
     if (mira) this.marcar(camera, mira, progresso);
+    this.desenharEstilhacos(camera, estilhacos, sol);
+
+    gl.useProgram(this.blocos.p);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    gl.disable(gl.CULL_FACE);
+    this.desenharMalhas(visiveis.filter((m) => m.agua));
+    gl.enable(gl.CULL_FACE);
+    gl.disable(gl.BLEND);
+    if (mao) this.desenharMao(lente, mao, sol);
   }
 
   desenharMalhas(malhas) {
