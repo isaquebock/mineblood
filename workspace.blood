@@ -1,0 +1,4 @@
+Workspace {
+    members: ["jogo"]
+    toolchain: "0.0.21"
+}

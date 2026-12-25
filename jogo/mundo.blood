@@ -1,0 +1,7 @@
+/// O mundo: uma grade fixa de blocos, um byte por célula.
+namespace voxel
+
+pub const LX: i64 = 128
+pub const LY: i64 = 64
+pub const LZ: i64 = 128
+pub const CELULAS: u64 = 1_048_576
