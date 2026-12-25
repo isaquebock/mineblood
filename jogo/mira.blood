@@ -18,3 +18,7 @@ priv fn guardar(mut st: [f64], onde: u64, c: Celula) {
     st[onde + 1] = c.y.to_f64()
     st[onde + 2] = c.z.to_f64()
 }
+
+pub fn celula_em(st: [f64], onde: u64) -> Celula {
+    Celula { x: st[onde].to_i64(), y: st[onde + 1].to_i64(), z: st[onde + 2].to_i64() }
+}
