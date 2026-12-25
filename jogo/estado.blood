@@ -39,3 +39,11 @@ pub fn nascer(mut st: [f64], mundo: [u8]) {
     st[Z] = (LZ / 2).to_f64() + 0.5
     for i in [VX, VY, VZ, NO_CHAO, PROGRESSO] { st[i] = 0.0 }
 }
+
+/// Um jogador novo, de mochila vazia, no começo da manhã.
+pub fn novo_jogador(mut st: [f64], mundo: [u8]) {
+    for i in 0..TAMANHO { st[i] = 0.0 }
+    st[HORA] = 0.08
+    st[ESCOLHIDO] = MUSGO.to_f64()
+    nascer(mut st, mundo)
+}
