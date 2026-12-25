@@ -79,8 +79,60 @@ test "a borda do mundo segura o jogador" {
     let mundo: Vec<u8> = Vec.filled(CELULAS, AR)
     let st: Vec<f64> = jogador(mundo)
     st[X] = 2.0
-    andar(mut st, mut mundo, 4.0, 0.0, 0)
-    assert st[X] == 64.5 && st[Y] > 10.0
+    st[GIRO] = 1.5707963
+    andar(mut st, mut mundo, 3.0, 1.0, CORRER)
+    assert st[X] >= 0.3 && st[X] < 0.32 && st[Y] >= 0.0 && st[NO_CHAO] == 1.0
+}
+
+/// Uma piscina de três blocos de fundura, com margem de basalto.
+priv fn piscina() -> Vec<u8> {
+    let mundo: Vec<u8> = piso()
+    for x: i64 in 120..137 {
+        for z: i64 in 120..137 {
+            for y: i64 in 11..14 { por(mut mundo, x, y, z, if z < 126 { BASALTO } else { AGUA }) }
+        }
+    }
+    mundo
+}
+
+test "na água dá para nadar e sair pela margem" {
+    let mundo: Vec<u8> = piscina()
+    let st: Vec<f64> = jogador(mundo)
+    st[Y] = 11.0
+    andar(mut st, mut mundo, 1.0, 0.0, PULAR)
+    assert st[Y] > 12.5
+    andar(mut st, mut mundo, 1.6, 1.0, PULAR)
+    andar(mut st, mut mundo, 1.0, 0.0, 0)
+    assert st[Z] < 126.0 && (st[Y] - 14.0).abs() < 0.01
+}
+
+test "um buraco ao lado da água se enche" {
+    let mundo: Vec<u8> = piscina()
+    let st: Vec<f64> = jogador(mundo)
+    st[Y] = 14.0
+    st[Z] = 125.5
+    st[INCLINACAO] = -1.5
+    andar(mut st, mut mundo, 1.0, 0.0, MINERAR)
+    assert bloco(mundo, 128, 13, 125) == AGUA && st[MOCHILA + BASALTO.to_u64()] == 1.0
+}
+
+test "o fundo do mundo não quebra" {
+    let mundo: Vec<u8> = Vec.filled(CELULAS, AR)
+    por(mut mundo, 128, 0, 128, BASALTO)
+    let st: Vec<f64> = jogador(mundo)
+    st[INCLINACAO] = -1.5
+    andar(mut st, mut mundo, 2.0, 0.0, MINERAR)
+    assert bloco(mundo, 128, 0, 128) == BASALTO
+}
+
+test "as texturas preenchem todos os tipos e emendam nas bordas" {
+    let t: Vec<u8> = Vec.filled(TIPOS * PARTES * LADO_TEXTURA * LADO_TEXTURA * 4, 0)
+    pintar(mut t)
+    for tipo in 1..TIPOS {
+        let i: u64 = (tipo * PARTES * LADO_TEXTURA + 32) * LADO_TEXTURA * 4 + 40
+        assert t[i] > 0 && t[i + 3] == 255
+    }
+    assert (mancha(1, 0.0, 0.3, 5, 5) - mancha(1, 1.0, 0.3, 5, 5)).abs() < 0.000001
 }
 
 test "minerar leva o bloco para a mochila" {
