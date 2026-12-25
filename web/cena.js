@@ -122,13 +122,32 @@ void main() {
 
 const LINHA_VS = `#version 300 es
 layout(location=0) in vec3 pos;
-uniform mat4 camera; uniform vec3 celula; uniform float folga;
-void main() { gl_Position = camera * vec4(celula + 0.5 + (pos - 0.5) * folga, 1.0); }`;
+uniform mat4 camera; uniform vec3 celula;
+out vec3 lugar;
+void main() { lugar = pos; gl_Position = camera * vec4(celula + 0.5 + (pos - 0.5) * 1.004, 1.0); }`;
 
+// Progresso negativo desenha a aresta; de 0 a 1, rachaduras que crescem do centro da face.
 const LINHA_FS = `#version 300 es
 precision highp float;
-uniform vec4 tinta; out vec4 cor;
-void main() { cor = tinta; }`;
+in vec3 lugar;
+uniform float progresso;
+out vec4 cor;
+vec2 sorte(vec2 p) { return fract(sin(vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)))) * 43758.5453); }
+void main() {
+  if (progresso < 0.0) { cor = vec4(0.08, 0.03, 0.06, 0.85); return; }
+  vec3 b = abs(lugar - 0.5);
+  vec2 uv = b.x > 0.499 ? lugar.zy : b.y > 0.499 ? lugar.xz : lugar.xy;
+  vec2 p = uv * 4.0, i = floor(p), f = p - i;
+  float a = 9.0, s = 9.0;
+  for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
+    vec2 o = vec2(x, y);
+    float d = length(o + sorte(i + o) - f);
+    if (d < a) { s = a; a = d; } else if (d < s) s = d;
+  }
+  float alcance = progresso * 1.1 - length(uv - 0.5);
+  float fenda = (1.0 - smoothstep(0.03, 0.05 + progresso * 0.09, s - a)) * smoothstep(0.0, 0.12, alcance);
+  cor = vec4(0.05, 0.02, 0.05, fenda * 0.85);
+}`;
 
 export class Cena {
   constructor(canvas) {
@@ -261,15 +280,14 @@ export class Cena {
     gl.uniformMatrix4fv(linha.camera, false, camera);
     gl.uniform3fv(linha.celula, mira);
     gl.bindVertexArray(this.cubo);
-    gl.uniform1f(linha.folga, 1.006);
-    gl.uniform4f(linha.tinta, 1, 0.95, 0.85, 1);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    gl.uniform1f(linha.progresso, -1);
     gl.drawArrays(gl.LINES, 0, 24);
     if (progresso > 0) {
-      gl.enable(gl.BLEND);
-      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-      gl.uniform4f(linha.tinta, 1, 0.9, 0.7, progresso * 0.6);
+      gl.uniform1f(linha.progresso, progresso);
       gl.drawArrays(gl.TRIANGLES, 24, 36);
-      gl.disable(gl.BLEND);
     }
+    gl.disable(gl.BLEND);
   }
 }
