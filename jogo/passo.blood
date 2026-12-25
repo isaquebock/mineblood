@@ -13,7 +13,6 @@ pub fn passo(mut st: [f64], mut mundo: [u8], frente: f64, lado: f64, botoes: u32
     st[RECARGA] = limitar(st[RECARGA] - dt, 0.0, 1.0)
     st[HORA] = (st[HORA] + dt / DURACAO_DO_DIA) % 1.0
     mover(mut st, mundo, limitar(frente, -1.0, 1.0), limitar(lado, -1.0, 1.0), botoes & PULAR != 0, botoes & CORRER != 0, dt)
-    if st[Y] < -30.0 { nascer(mut st, mundo) }
 
     let antes: Celula = celula_em(st, MIRA + 1)
     let mirava: bool = st[MIRA] == 1.0
