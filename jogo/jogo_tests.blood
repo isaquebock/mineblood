@@ -153,3 +153,14 @@ test "um bloco solto tem seis faces, e dois juntos têm dez" {
     por(mut mundo, 6, 5, 5, ARGILA)
     assert malha_de(mundo, mut saida) == 40
 }
+
+test "a lanterna ilumina o que está perto" {
+    let mundo: Vec<u8> = Vec.filled(CELULAS, AR)
+    let saida: Vec<f32> = Vec.filled(4096, 0.0)
+    por(mut mundo, 5, 5, 5, ARGILA)
+    let _ = malha_de(mundo, mut saida)
+    assert saida[7] == 0.0
+    por(mut mundo, 5, 7, 5, LANTERNA)
+    let _ = malha_de(mundo, mut saida)
+    assert saida[7] > 0.5
+}
