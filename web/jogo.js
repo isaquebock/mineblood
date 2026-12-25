@@ -209,3 +209,11 @@ addEventListener('keydown', (ev) => {
   apertar(ev.code);
 });
 addEventListener('keyup', (ev) => teclas.delete(ev.code));
+
+canvas.addEventListener('mousedown', (ev) => { if (jogando) apertar(`Mouse${ev.button}`); });
+addEventListener('mouseup', (ev) => teclas.delete(`Mouse${ev.button}`));
+canvas.addEventListener('contextmenu', (ev) => ev.preventDefault());
+addEventListener('mousemove', (ev) => {
+  const preso = document.pointerLockElement === canvas;
+  if (jogando && (preso || ev.buttons)) olhar(ev.movementX * 0.0024, ev.movementY * 0.0024);
+});
