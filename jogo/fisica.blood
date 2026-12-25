@@ -7,7 +7,7 @@ pub const OLHOS: f64 = 1.55
 const GRAVIDADE: f64 = 25.0
 const PULO: f64 = 8.6
 
-/// Diz se a caixa do jogador, nesta posição, toca algum bloco.
+/// Diz se a caixa do jogador, nesta posição, toca algum bloco ou sai do mundo.
 pub fn colide(mundo: [u8], x: f64, y: f64, z: f64) -> bool {
     let x1: i64 = (x + MEIA_LARGURA).floor().to_i64()
     let y1: i64 = (y + ALTURA).floor().to_i64()
@@ -15,7 +15,7 @@ pub fn colide(mundo: [u8], x: f64, y: f64, z: f64) -> bool {
     for cy in y.floor().to_i64()..y1 + 1 {
         for cz in (z - MEIA_LARGURA).floor().to_i64()..z1 + 1 {
             for cx in (x - MEIA_LARGURA).floor().to_i64()..x1 + 1 {
-                if bloco(mundo, cx, cy, cz) != AR { return true }
+                if tapa(bloco(mundo, cx, cy, cz)) || cy < 0 || cx < 0 || cx >= LX || cz < 0 || cz >= LZ { return true }
             }
         }
     }
