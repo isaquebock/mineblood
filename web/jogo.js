@@ -29,3 +29,8 @@ function reservar(n, bytes) {
 }
 
 // ── Mundo ──────────────────────────────────────────────────────────────────────────────────
+
+function malhar(px, pz) {
+  const vertices = blood.jogo_malhar(mundo.p, mundo.n, px, pz, malha.p, malha.n);
+  cena.trocarMalha(pz * PEDACOS + px, new Float32Array(blood.memory.buffer, malha.p, vertices * 8), vertices);
+}
