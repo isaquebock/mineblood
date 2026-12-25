@@ -1,0 +1,11 @@
+/// Pinta as texturas dos blocos. Todas nascem de ruído: não há imagem nenhuma no projeto.
+namespace voxel
+
+/// Lado de uma textura, em pontos.
+pub const LADO_TEXTURA: u64 = 64
+/// Cada bloco tem três texturas: lado, topo e base.
+pub const PARTES: u64 = 3
+const TOPO: u64 = 1
+const BASE: u64 = 2
+
+priv fn volta(i: i64, n: i64) -> i64 { (i + n * 4) % n }
