@@ -163,3 +163,8 @@ function quadro(agora) {
 }
 
 // ── Entrada ────────────────────────────────────────────────────────────────────────────────
+
+function apertar(tecla) {
+  teclas.add(tecla);
+  toques.add(tecla);
+}
