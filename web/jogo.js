@@ -146,3 +146,20 @@ function passo(dt) {
     mostrarBarra();
   }
 }
+
+function quadro(agora) {
+  const dt = Math.min((agora - antes) / 1000, 0.05);
+  antes = agora;
+  if (jogando) {
+    passo(dt);
+    if (agora - salvoEm > 5000) { salvoEm = agora; salvar(); }
+  }
+  const e = estado();
+  cena.desenhar({
+    olho: [e[X], e[Y] + OLHOS, e[Z]], giro: e[GIRO], inclinacao: e[INCLINACAO], hora: e[HORA], tempo: agora / 1000,
+    mira: jogando && e[MIRA] ? e.slice(MIRA + 1, MIRA + 4) : null, progresso: e[PROGRESSO],
+  });
+  requestAnimationFrame(quadro);
+}
+
+// ── Entrada ────────────────────────────────────────────────────────────────────────────────
