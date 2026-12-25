@@ -288,7 +288,7 @@ addEventListener('mousemove', (ev) => {
   if (jogando && (preso || ev.buttons)) olhar(ev.movementX * 0.0024, ev.movementY * 0.0024);
 });
 addEventListener('wheel', (ev) => {
-  if (jogando && ev.deltaY) escolher((estado()[ESCOLHIDO] - 1 + Math.sign(ev.deltaY) + 8) % 8 + 1);
+  if (jogando && ev.deltaY) escolher(NA_BARRA[(NA_BARRA.indexOf(estado()[ESCOLHIDO]) + Math.sign(ev.deltaY) + NA_BARRA.length) % NA_BARRA.length]);
 }, { passive: true });
 document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement) pausar(); });
 addEventListener('blur', pausar);
