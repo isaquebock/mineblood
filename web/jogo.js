@@ -1,0 +1,20 @@
+// Liga a simulação em Blood ao navegador: entrada, relógio, mochila e mundo salvo.
+import { Cena, CORES } from './cena.js';
+
+// As mesmas posições de jogo/estado.blood.
+const X = 0, Y = 1, Z = 2, GIRO = 6, INCLINACAO = 7, HORA = 9, MIRA = 10, PROGRESSO = 17, ESCOLHIDO = 18, MUDOU = 19, TIPO_MUDOU = 21, MOCHILA = 24;
+const PULAR = 1, MINERAR = 2, CONSTRUIR = 4, CORRER = 8;
+const LADO = 128, CELULAS = LADO * LADO * 64, PEDACO = 16, PEDACOS = LADO / PEDACO;
+const OLHOS = 1.55, LANTERNA = 8;
+const MAIOR_MALHA = 49152 * 4 * 8; // tabuleiro de xadrez: o pior pedaço possível
+const NOMES = ['', 'Musgo', 'Argila', 'Basalto', 'Cristal', 'Tronco', 'Coral', 'Tijolo', 'Lanterna'];
+const RECEITAS = { 7: '1 argila e 1 basalto', 8: '1 cristal e 1 tronco' };
+const CHAVE = 'voxel-in-blood.mundo';
+
+const $ = (id) => document.getElementById(id);
+const canvas = $('tela');
+const teclas = new Set();
+const toques = new Set(); // o que foi apertado desde o último passo, mesmo que já solto
+let blood, cena, st, mundo, malha;
+let semente = 0, mudancas = {};
+let jogando = false, antes = 0, salvoEm = 0;
