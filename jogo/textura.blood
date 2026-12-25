@@ -64,3 +64,11 @@ priv fn musgo(u: f64, v: f64) -> [f64; 3] {
     let c: [f64; 3] = misturar([40.0, 112.0, 138.0], [112.0, 184.0, 186.0], qual * 0.6 + mancha(22, u, v, 4, 4) * 0.4)
     clarear(c, 1.12 - perto * 0.45 - (if borda < 0.1 { 0.14 } else { 0.0 }))
 }
+
+/// Argila em camadas onduladas.
+priv fn argila(u: f64, v: f64) -> [f64; 3] {
+    let onda: f64 = v * 5.0 + mancha(23, u, v, 4, 4) * 1.4
+    let camada: f64 = onda - onda.floor()
+    let c: [f64; 3] = misturar([150.0, 62.0, 44.0], [196.0, 98.0, 66.0], acaso(24, volta(onda.floor().to_i64(), 5), 0, 0))
+    clarear(c, 0.9 + mancha(25, u, v, 24, 12) * 0.2 - (if camada < 0.12 { 0.16 } else { 0.0 }))
+}
