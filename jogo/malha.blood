@@ -7,3 +7,16 @@ pub const POR_VERTICE: u64 = 8
 const ALCANCE_DA_LUZ: i64 = 8
 
 priv fn solido(mundo: [u8], c: [i64; 3]) -> bool { bloco(mundo, c[0], c[1], c[2]) != AR }
+
+/// As lanternas que alcançam este pedaço.
+priv fn achar_lanternas(mundo: [u8], x0: i64, z0: i64) -> Vec<Celula> {
+    let achadas: Vec<Celula> = []
+    for y in 0..LY {
+        for z in z0 - ALCANCE_DA_LUZ..z0 + PEDACO + ALCANCE_DA_LUZ {
+            for x in x0 - ALCANCE_DA_LUZ..x0 + PEDACO + ALCANCE_DA_LUZ {
+                if bloco(mundo, x, y, z) == LANTERNA { achadas.push(Celula { x, y, z }) }
+            }
+        }
+    }
+    achadas
+}
