@@ -1,0 +1,7 @@
+/// Transforma um pedaço de 16 x 16 colunas em triângulos, só com as faces visíveis.
+namespace voxel
+
+pub const PEDACO: i64 = 16
+/// Números por vértice: x, y, z, face, tipo, canto, céu, lanterna.
+pub const POR_VERTICE: u64 = 8
+const ALCANCE_DA_LUZ: i64 = 8
