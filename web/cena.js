@@ -237,6 +237,17 @@ export class Cena {
     this.trocarMalha('mar', new Float32Array(dados), 16, [LADO / 2, LADO / 2], true);
   }
 
+  /** Recebe as texturas da Blood: três camadas de `lado` x `lado` por tipo de bloco. */
+  usarTexturas(bytes, lado) {
+    const { gl } = this;
+    gl.bindTexture(gl.TEXTURE_2D_ARRAY, gl.createTexture());
+    gl.texImage3D(gl.TEXTURE_2D_ARRAY, 0, gl.RGBA8, lado, lado, bytes.length / (lado * lado * 4), 0, gl.RGBA, gl.UNSIGNED_BYTE, bytes);
+    gl.generateMipmap(gl.TEXTURE_2D_ARRAY);
+    gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    const nitidez = gl.getExtension('EXT_texture_filter_anisotropic');
+    if (nitidez) gl.texParameterf(gl.TEXTURE_2D_ARRAY, nitidez.TEXTURE_MAX_ANISOTROPY_EXT, 4);
+  }
+
   /** Garante índices para `n` quadrados; todas as malhas usam o mesmo buffer. */
   garantirIndices(n) {
     if (n <= this.quadrados) return;
