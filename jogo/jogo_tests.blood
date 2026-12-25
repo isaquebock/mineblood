@@ -74,3 +74,11 @@ test "o pulo sobe um bloco, mas não dois" {
     }
     assert maior > 12.05 && maior < 12.9
 }
+
+test "quem cai da ilha volta ao centro" {
+    let mundo: Vec<u8> = piso()
+    let st: Vec<f64> = jogador(mundo)
+    st[X] = 2.0
+    andar(mut st, mut mundo, 4.0, 0.0, 0)
+    assert st[X] == 64.5 && st[Y] > 10.0
+}
