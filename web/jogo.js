@@ -106,3 +106,9 @@ function avisar(texto) {
   clearTimeout(apagar);
   apagar = setTimeout(() => { $('aviso').textContent = ''; }, 2200);
 }
+
+function escolher(tipo) {
+  estado()[ESCOLHIDO] = tipo;
+  mostrarBarra();
+  avisar(RECEITAS[tipo] ? `${NOMES[tipo]}: C fabrica com ${RECEITAS[tipo]}` : NOMES[tipo]);
+}
