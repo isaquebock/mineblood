@@ -225,3 +225,21 @@ addEventListener('blur', pausar);
 addEventListener('pagehide', () => { if (jogando) salvar(); });
 
 // ── Início ─────────────────────────────────────────────────────────────────────────────────
+
+try {
+  cena = new Cena(canvas);
+  blood = (await WebAssembly.instantiateStreaming(fetch('jogo.wasm'))).instance.exports;
+  blood.__wasm_call_ctors?.();
+  st = reservar(blood.jogo_tamanho(), 8);
+  mundo = reservar(CELULAS, 1);
+  malha = reservar(MAIOR_MALHA, 4);
+  const salvo = lerSalvo();
+  criarMundo(salvo);
+  $('jogar').textContent = salvo ? 'Continuar' : 'Jogar';
+  $('novo').hidden = !salvo;
+  $('jogar').disabled = false;
+  requestAnimationFrame((t) => { antes = salvoEm = t; quadro(t); });
+} catch (erro) {
+  $('texto').textContent = `O jogo não carregou: ${erro.message}`;
+  $('jogar').hidden = true;
+}
