@@ -6,7 +6,7 @@ pub const PEDACO: i64 = 16
 pub const POR_VERTICE: u64 = 8
 const ALCANCE_DA_LUZ: i64 = 8
 
-priv fn solido(mundo: [u8], c: [i64; 3]) -> bool { bloco(mundo, c[0], c[1], c[2]) != AR }
+priv fn solido(mundo: [u8], c: [i64; 3]) -> bool { tapa(bloco(mundo, c[0], c[1], c[2])) }
 
 /// As lanternas que alcançam este pedaço.
 priv fn achar_lanternas(mundo: [u8], x0: i64, z0: i64) -> Vec<Celula> {
@@ -37,8 +37,9 @@ priv fn luz_de_lanterna(lanternas: [Celula], x: f64, y: f64, z: f64) -> f64 {
 priv fn luz_do_ceu(mundo: [u8], c: [i64; 3]) -> f64 {
     let luz: f64 = 1.0
     for y in std.num.max(c[1], 0)..LY {
-        if bloco(mundo, c[0], y, c[2]) != AR {
-            luz -= 0.15
+        let tipo: u8 = bloco(mundo, c[0], y, c[2])
+        if tipo != AR {
+            luz -= if tipo == AGUA { 0.05 } else { 0.15 }
             if luz <= 0.25 { return 0.25 }
         }
     }
