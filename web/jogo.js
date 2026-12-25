@@ -21,3 +21,11 @@ let jogando = false, antes = 0, salvoEm = 0;
 
 const memoria = (Tipo, b) => new Tipo(blood.memory.buffer, b.p, b.n);
 const estado = () => memoria(Float64Array, st);
+
+function reservar(n, bytes) {
+  const p = blood.blood_alloc(n * bytes, 16) >>> 0;
+  if (!p) throw new Error('sem memória para o mundo');
+  return { p, n };
+}
+
+// ── Mundo ──────────────────────────────────────────────────────────────────────────────────
