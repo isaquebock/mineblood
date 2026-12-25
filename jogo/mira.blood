@@ -12,3 +12,9 @@ priv fn primeira(origem: f64, dir: f64) -> f64 {
 priv fn salto(dir: f64) -> f64 { if dir == 0.0 { LONGE } else { 1.0 / dir.abs() } }
 
 priv fn sinal(dir: f64) -> i64 { if dir > 0.0 { 1 } else { -1 } }
+
+priv fn guardar(mut st: [f64], onde: u64, c: Celula) {
+    st[onde] = c.x.to_f64()
+    st[onde + 1] = c.y.to_f64()
+    st[onde + 2] = c.z.to_f64()
+}
