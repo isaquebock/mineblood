@@ -1,0 +1,5 @@
+/// Descobre qual bloco o jogador está olhando.
+namespace voxel
+
+const ALCANCE: f64 = 5.0
+const LONGE: f64 = 1.0e9
