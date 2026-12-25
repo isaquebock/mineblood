@@ -176,3 +176,20 @@ priv fn cor(tipo: u64, parte: u64, u: f64, v: f64) -> [f64; 3] {
         _ => [0.0, 0.0, 0.0],
     }
 }
+
+/// Pinta todas as texturas em seguida, em RGBA: para cada tipo, lado, topo e base.
+pub fn pintar(mut saida: [u8]) {
+    let i: u64 = 0
+    for tipo in 0..TIPOS {
+        for parte in 0..PARTES {
+            for y in 0..LADO_TEXTURA {
+                for x in 0..LADO_TEXTURA {
+                    let c: [f64; 3] = cor(tipo, parte, (x.to_f64() + 0.5) / 64.0, (y.to_f64() + 0.5) / 64.0)
+                    for k in 0..3 { saida[i + k] = limitar(c[k], 0.0, 255.0).to_u8() }
+                    saida[i + 3] = 255
+                    i += 4
+                }
+            }
+        }
+    }
+}
