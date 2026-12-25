@@ -335,6 +335,26 @@ export class Cena {
     }
   }
 
+  desenharSolto({ tipo, centro, tamanho, recorte, giro, ceu, quente }) {
+    const { gl, solto } = this;
+    gl.uniform3fv(solto.centro, centro);
+    gl.uniform1f(solto.tamanho, tamanho);
+    gl.uniform2fv(solto.recorte, recorte);
+    gl.uniformMatrix3fv(solto.giro, false, giro);
+    gl.uniform1i(solto.tipo, tipo);
+    gl.uniform1f(solto.ceu, ceu);
+    gl.uniform1f(solto.quente, quente);
+    gl.drawArrays(gl.TRIANGLES, 24, 36);
+  }
+
+  prepararSoltos(camera, sol) {
+    const { gl, solto } = this;
+    gl.useProgram(solto.p);
+    gl.uniformMatrix4fv(solto.camera, false, camera);
+    gl.uniform1f(solto.sol, sol);
+    gl.bindVertexArray(this.cubo);
+  }
+
   marcar(camera, mira, progresso) {
     const { gl, linha } = this;
     gl.useProgram(linha.p);
