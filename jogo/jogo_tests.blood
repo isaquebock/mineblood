@@ -55,3 +55,11 @@ test "o jogador fica em pé no chão" {
     andar(mut st, mut mundo, 1.5, 0.0, 0)
     assert (st[Y] - 11.0).abs() < 0.01 && st[NO_CHAO] == 1.0
 }
+
+test "o jogador anda para a frente e para na parede" {
+    let mundo: Vec<u8> = piso()
+    for x: i64 in 60..70 { for y: i64 in 11..14 { por(mut mundo, x, y, 60, BASALTO) } }
+    let st: Vec<f64> = jogador(mundo)
+    andar(mut st, mut mundo, 2.0, 1.0, CORRER)
+    assert st[Z] < 61.35 && st[Z] > 61.29
+}
