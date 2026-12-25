@@ -5,3 +5,14 @@ pub const LX: i64 = 128
 pub const LY: i64 = 64
 pub const LZ: i64 = 128
 pub const CELULAS: u64 = 1_048_576
+
+pub const AR: u8 = 0
+pub const MUSGO: u8 = 1
+pub const ARGILA: u8 = 2
+pub const BASALTO: u8 = 3
+pub const CRISTAL: u8 = 4
+pub const TRONCO: u8 = 5
+pub const CORAL: u8 = 6
+pub const TIJOLO: u8 = 7
+pub const LANTERNA: u8 = 8
+pub const TIPOS: u64 = 9
