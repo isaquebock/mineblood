@@ -31,3 +31,7 @@ pub fn indice(x: i64, y: i64, z: i64) -> u64 { (x + z * LX + y * LX * LZ).to_u64
 pub fn bloco(mundo: [u8], x: i64, y: i64, z: i64) -> u8 {
     if dentro(x, y, z) { mundo[indice(x, y, z)] } else { AR }
 }
+
+pub fn por(mut mundo: [u8], x: i64, y: i64, z: i64, tipo: u8) {
+    if dentro(x, y, z) { mundo[indice(x, y, z)] = tipo }
+}
