@@ -32,3 +32,15 @@ priv fn luz_de_lanterna(lanternas: [Celula], x: f64, y: f64, z: f64) -> f64 {
     }
     melhor
 }
+
+/// 1 se a célula vê o céu; cai conforme o teto fica mais grosso, até 0,25.
+priv fn luz_do_ceu(mundo: [u8], c: [i64; 3]) -> f64 {
+    let luz: f64 = 1.0
+    for y in std.num.max(c[1], 0)..LY {
+        if bloco(mundo, c[0], y, c[2]) != AR {
+            luz -= 0.15
+            if luz <= 0.25 { return 0.25 }
+        }
+    }
+    luz
+}
