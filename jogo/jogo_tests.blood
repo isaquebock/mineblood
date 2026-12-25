@@ -107,3 +107,16 @@ test "soltar o botão perde o progresso" {
     andar(mut st, mut mundo, 0.03, 0.0, 0)
     assert st[PROGRESSO] == 0.0
 }
+
+test "construir gasta um bloco e encosta na face mirada" {
+    let mundo: Vec<u8> = piso()
+    let st: Vec<f64> = jogador(mundo)
+    st[ESCOLHIDO] = TIJOLO.to_f64()
+    st[INCLINACAO] = -0.7
+    andar(mut st, mut mundo, 0.1, 0.0, CONSTRUIR)
+    assert bloco(mundo, 64, 11, 62) == AR
+    st[MOCHILA + TIJOLO.to_u64()] = 1.0
+    andar(mut st, mut mundo, 0.1, 0.0, CONSTRUIR)
+    assert bloco(mundo, 64, 11, 62) == TIJOLO
+    assert st[MOCHILA + TIJOLO.to_u64()] == 0.0
+}
