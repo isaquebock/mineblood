@@ -48,3 +48,13 @@ pub fn construir(mut st: [f64], mut mundo: [u8]) {
     st[RECARGA] = 0.22
     mudar(mut st, mut mundo, c, tipo, tipo)
 }
+
+priv fn trocar(mut st: [f64], a: u8, na: f64, b: u8, nb: f64, feito: u8) -> bool {
+    let ia: u64 = MOCHILA + a.to_u64()
+    let ib: u64 = MOCHILA + b.to_u64()
+    if st[ia] < na || st[ib] < nb { return false }
+    st[ia] -= na
+    st[ib] -= nb
+    st[MOCHILA + feito.to_u64()] += 2.0
+    true
+}
