@@ -7,7 +7,7 @@ const PULAR = 1, MINERAR = 2, CONSTRUIR = 4, CORRER = 8;
 const LADO = 256, CELULAS = LADO * LADO * 64, PEDACO = 16, PEDACOS = LADO / PEDACO;
 const OLHOS = 1.55, LANTERNA = 8, AGUA = 10, LADO_TEXTURA = 64;
 const MAIOR_MALHA = 49152 * 4 * 8; // tabuleiro de xadrez: o pior pedaço possível
-const NOMES = ['', 'Musgo', 'Argila', 'Basalto', 'Cristal', 'Tronco', 'Coral', 'Tijolo', 'Lanterna'];
+const NOMES = ['', 'Musgo', 'Argila', 'Basalto', 'Cristal', 'Tronco', 'Coral', 'Tijolo', 'Lanterna', 'Areia', 'Água', 'Neve', 'Tábua'];
 const RECEITAS = { 7: '1 argila e 1 basalto', 8: '1 cristal e 1 tronco' };
 const CHAVE = 'voxel-in-blood.mundo';
 
