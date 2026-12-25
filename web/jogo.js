@@ -88,3 +88,14 @@ const vagas = NOMES.slice(1).map((nome, i) => {
   $('barra').append(b);
   return b;
 });
+
+function mostrarBarra() {
+  const e = estado();
+  vagas.forEach((b, i) => {
+    const n = e[MOCHILA + i + 1];
+    b.lastChild.textContent = n;
+    b.classList.toggle('vazia', n === 0);
+    b.setAttribute('aria-pressed', e[ESCOLHIDO] === i + 1);
+    b.setAttribute('aria-label', `${NOMES[i + 1]}: ${n}`);
+  });
+}
