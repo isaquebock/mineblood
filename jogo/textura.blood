@@ -72,3 +72,11 @@ priv fn argila(u: f64, v: f64) -> [f64; 3] {
     let c: [f64; 3] = misturar([150.0, 62.0, 44.0], [196.0, 98.0, 66.0], acaso(24, volta(onda.floor().to_i64(), 5), 0, 0))
     clarear(c, 0.9 + mancha(25, u, v, 24, 12) * 0.2 - (if camada < 0.12 { 0.16 } else { 0.0 }))
 }
+
+/// Colunas de basalto rachadas.
+priv fn basalto(u: f64, v: f64) -> [f64; 3] {
+    let (perto, borda, qual) = pedrinhas(26, u, v, 4, 4)
+    let c: [f64; 3] = misturar([92.0, 84.0, 108.0], [126.0, 118.0, 138.0], qual)
+    let risca: f64 = limitar(borda / 0.12, 0.45, 1.0)
+    clarear(c, (1.06 - perto * 0.22 + (mancha(27, u, v, 20, 20) - 0.5) * 0.22) * risca)
+}
