@@ -65,3 +65,10 @@ void main() {
   final = mix(final, ceuEm(normalize(d), sol), nevoa);
   cor = vec4(pow(final, vec3(1.0 / 2.2)), 1.0);
 }`;
+
+const CEU_VS = `#version 300 es
+out vec2 tela;
+void main() {
+  tela = vec2(gl_VertexID == 1 ? 3.0 : -1.0, gl_VertexID == 2 ? 3.0 : -1.0);
+  gl_Position = vec4(tela, 1.0, 1.0);
+}`;
