@@ -72,3 +72,33 @@ void main() {
   tela = vec2(gl_VertexID == 1 ? 3.0 : -1.0, gl_VertexID == 2 ? 3.0 : -1.0);
   gl_Position = vec4(tela, 1.0, 1.0);
 }`;
+
+const CEU_FS = `#version 300 es
+precision highp float;
+in vec2 tela;
+uniform vec3 direita, cima, tras; uniform vec2 abertura; uniform float sol, hora;
+out vec4 cor;
+${LUZ_DO_DIA}
+void main() {
+  vec3 d = normalize(direita * tela.x * abertura.x + cima * tela.y * abertura.y - tras);
+  vec3 c = ceuEm(d, sol);
+  float a = hora * 6.28318;
+  vec3 astro = normalize(vec3(cos(a), sin(a), 0.35));
+  float s = dot(d, astro);
+  c += vec3(1.0, 0.75, 0.5) * (smoothstep(0.9975, 0.998, s) + 0.35 * pow(max(s, 0.0), 60.0));
+  // À noite sobe um planeta com anel.
+  vec3 l = -astro; l.z = 0.3; l = normalize(l);
+  vec3 u = normalize(cross(l, vec3(0.3, 1.0, 0.2))), v = cross(l, u);
+  vec2 p = vec2(dot(d, u), dot(d, v)) / 0.09;
+  if (dot(d, l) > 0.0) {
+    float r = length(p), anel = length(p * vec2(1.0, 3.2));
+    if (r < 1.0) c = mix(c, vec3(0.45, 0.62, 0.70) * (0.6 + 0.4 * p.x), 0.9);
+    else if (anel > 1.45 && anel < 2.1) c = mix(c, vec3(0.75, 0.55, 0.45), 0.7);
+  }
+  // Estrelas: um ponto redondo no meio de algumas células do céu.
+  vec3 g = floor(d * 60.0);
+  float e = fract(sin(dot(g, vec3(12.9898, 78.233, 37.719))) * 43758.5453);
+  float ponto = 1.0 - smoothstep(0.05, 0.13, length(fract(d * 60.0) - 0.5));
+  c += ponto * step(0.93, e) * (1.0 - smoothstep(-0.2, 0.1, sol)) * smoothstep(0.0, 0.25, d.y);
+  cor = vec4(pow(c, vec3(1.0 / 2.2)), 1.0);
+}`;
