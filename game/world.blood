@@ -1,0 +1,57 @@
+/// The world: a fixed grid of blocks, one byte per cell.
+namespace game
+
+pub const LX: i64 = 256
+pub const LY: i64 = 64
+pub const LZ: i64 = 256
+pub const CELLS: u64 = 4_194_304
+
+pub const AIR: u8 = 0
+pub const MOSS: u8 = 1
+pub const CLAY: u8 = 2
+pub const BASALT: u8 = 3
+pub const CRYSTAL: u8 = 4
+pub const LOG: u8 = 5
+pub const CORAL: u8 = 6
+pub const BRICK: u8 = 7
+pub const LANTERN: u8 = 8
+pub const SAND: u8 = 9
+pub const WATER: u8 = 10
+pub const SNOW: u8 = 11
+pub const PLANK: u8 = 12
+pub const KINDS: u64 = 13
+
+/// Height of the highest water block: the sea surface.
+pub const SEA_LEVEL: i64 = 20
+
+@derive(Copy, Eq, Show)
+pub struct Cell { x: i64, y: i64, z: i64 }
+
+pub fn inside(x: i64, y: i64, z: i64) -> bool {
+    x >= 0 && x < LX && y >= 0 && y < LY && z >= 0 && z < LZ
+}
+
+/// Position of the cell in the buffer. Only valid for cells inside the world.
+pub fn index(x: i64, y: i64, z: i64) -> u64 { (x + z * LX + y * LX * LZ).to_u64() }
+
+/// The block in a cell. Outside the world there is sea below the surface and air above.
+pub fn block_at(world: [u8], x: i64, y: i64, z: i64) -> u8 {
+    if inside(x, y, z) { world[index(x, y, z)] } else if y >= 0 && y <= SEA_LEVEL { WATER } else { AIR }
+}
+
+/// Whether a block of this kind stops the player and hides what is behind it.
+pub fn is_solid(kind: u8) -> bool { kind != AIR && kind != WATER }
+
+pub fn put(mut world: [u8], x: i64, y: i64, z: i64, kind: u8) {
+    if inside(x, y, z) { world[index(x, y, z)] = kind }
+}
+
+/// Height of the highest block in the column, or -1 if the column is empty.
+pub fn top(world: [u8], x: i64, z: i64) -> i64 {
+    let y: i64 = LY - 1
+    while y >= 0 {
+        if block_at(world, x, y, z) != AIR { return y }
+        y -= 1
+    }
+    -1
+}

@@ -1,0 +1,49 @@
+/// The player state: numbers in a buffer that JavaScript lends to Blood on each call.
+namespace game
+
+// JavaScript reads these positions: if you change one here, change it in web/game.js.
+pub const X: u64 = 0
+pub const Y: u64 = 1
+pub const Z: u64 = 2
+pub const VX: u64 = 3
+pub const VY: u64 = 4
+pub const VZ: u64 = 5
+pub const YAW: u64 = 6
+pub const PITCH: u64 = 7
+pub const ON_GROUND: u64 = 8
+/// Time of day, from 0 to 1. The sun rises at 0 and sets at 0.5.
+pub const TIME: u64 = 9
+/// 1 if a block is within reach; the next three positions hold its cell.
+pub const TARGET: u64 = 10
+/// The empty cell touching the targeted face, where a new block goes.
+pub const SLOT: u64 = 14
+pub const PROGRESS: u64 = 17
+pub const SELECTED: u64 = 18
+/// Position of the cell that changed in this step, plus 1; zero if nothing changed.
+pub const CHANGED: u64 = 19
+pub const COOLDOWN: u64 = 20
+/// The block kind that left or entered the cell that changed.
+pub const CHANGED_KIND: u64 = 21
+/// How many blocks of each kind the player carries.
+pub const BAG: u64 = 24
+pub const SIZE: u64 = 40
+
+pub const DAY_LENGTH: f64 = 300.0
+
+pub fn clamp(v: f64, lo: f64, hi: f64) -> f64 { if v < lo { lo } else if v > hi { hi } else { v } }
+
+/// Places the player standing on top of the middle of the world.
+pub fn spawn(mut state: [f64], world: [u8]) {
+    state[X] = (LX / 2).to_f64() + 0.5
+    state[Y] = (top(world, LX / 2, LZ / 2) + 1).to_f64()
+    state[Z] = (LZ / 2).to_f64() + 0.5
+    for i in [VX, VY, VZ, ON_GROUND, PROGRESS] { state[i] = 0.0 }
+}
+
+/// A new player with an empty bag, early in the morning.
+pub fn new_player(mut state: [f64], world: [u8]) {
+    for i in 0..SIZE { state[i] = 0.0 }
+    state[TIME] = 0.08
+    state[SELECTED] = MOSS.to_f64()
+    spawn(mut state, world)
+}

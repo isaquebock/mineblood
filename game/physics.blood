@@ -1,0 +1,91 @@
+/// Player movement and collision: a 0.6 x 1.7 x 0.6 box with `Y` at its feet.
+namespace game
+
+const HALF_WIDTH: f64 = 0.3
+const HEIGHT: f64 = 1.7
+pub const EYES: f64 = 1.55
+const GRAVITY: f64 = 25.0
+const JUMP: f64 = 8.6
+
+/// Whether the player's box, at this position, touches a block or leaves the world.
+pub fn collides(world: [u8], x: f64, y: f64, z: f64) -> bool {
+    let x1: i64 = (x + HALF_WIDTH).floor().to_i64()
+    let y1: i64 = (y + HEIGHT).floor().to_i64()
+    let z1: i64 = (z + HALF_WIDTH).floor().to_i64()
+    for cy in y.floor().to_i64()..y1 + 1 {
+        for cz in (z - HALF_WIDTH).floor().to_i64()..z1 + 1 {
+            for cx in (x - HALF_WIDTH).floor().to_i64()..x1 + 1 {
+                if is_solid(block_at(world, cx, cy, cz)) || cy < 0 || cx < 0 || cx >= LX || cz < 0 || cz >= LZ { return true }
+            }
+        }
+    }
+    false
+}
+
+priv fn collides_on_axis(state: [f64], world: [u8], axis: u64, value: f64) -> bool {
+    collides(world, if axis == X { value } else { state[X] }, if axis == Y { value } else { state[Y] }, if axis == Z { value } else { state[Z] })
+}
+
+/// Moves `distance` along one axis and stops against the first block. Returns whether it hit one.
+///
+/// It moves in steps smaller than a block, so it never passes through a wall.
+priv fn move_axis(mut state: [f64], world: [u8], axis: u64, distance: f64) -> bool {
+    let steps: f64 = (distance.abs() / 0.4).floor() + 1.0
+    let step: f64 = distance / steps
+    for _ in 0..steps.to_u64() {
+        let free: f64 = state[axis]
+        if !collides_on_axis(state, world, axis, free + step) {
+            state[axis] = free + step
+            continue
+        }
+        let part: f64 = step
+        for _ in 0..10 {
+            part *= 0.5
+            if !collides_on_axis(state, world, axis, free + part) { free += part }
+        }
+        state[axis] = free
+        return true
+    }
+    false
+}
+
+/// Whether this point is inside water.
+pub fn is_wet(world: [u8], x: f64, y: f64, z: f64) -> bool {
+    block_at(world, x.floor().to_i64(), y.floor().to_i64(), z.floor().to_i64()) == WATER
+}
+
+/// Applies the requested direction, gravity and jumping for `dt` seconds.
+pub fn move_player(mut state: [f64], world: [u8], forward: f64, strafe: f64, jump: bool, run: bool, dt: f64) {
+    let sin: f64 = state[YAW].sin()
+    let cos: f64 = state[YAW].cos()
+    let dx: f64 = strafe * cos - forward * sin
+    let dz: f64 = -strafe * sin - forward * cos
+    let length: f64 = (dx * dx + dz * dz).sqrt().max(1.0)
+    let swimming: bool = is_wet(world, state[X], state[Y] + 0.6, state[Z])
+    let speed: f64 = (if run { 7.5 } else { 4.6 }) * (if swimming { 0.6 } else { 1.0 }) / length
+    // In the air the player changes direction more slowly.
+    let grip: f64 = clamp(dt * (if state[ON_GROUND] == 1.0 { 14.0 } else { 4.0 }), 0.0, 1.0)
+    state[VX] += (dx * speed - state[VX]) * grip
+    state[VZ] += (dz * speed - state[VZ]) * grip
+    if swimming {
+        state[VY] = clamp(state[VY] + (if jump { 16.0 } else { -7.0 }) * dt, -3.0, 3.5)
+    } else {
+        if jump && state[ON_GROUND] == 1.0 { state[VY] = JUMP }
+        state[VY] = clamp(state[VY] - GRAVITY * dt, -40.0, 40.0)
+    }
+
+    let vx: f64 = state[VX] * dt
+    let vz: f64 = state[VZ] * dt
+    let hit_x: bool = move_axis(mut state, world, X, vx)
+    let hit_z: bool = move_axis(mut state, world, Z, vz)
+    if hit_x { state[VX] = 0.0 }
+    if hit_z { state[VZ] = 0.0 }
+    // In water, jumping against the shore gives a push out.
+    if swimming && jump && (hit_x || hit_z) { state[VY] = JUMP * 0.85 }
+    let vy: f64 = state[VY] * dt
+    state[ON_GROUND] = 0.0
+    if move_axis(mut state, world, Y, vy) {
+        if vy < 0.0 { state[ON_GROUND] = 1.0 }
+        state[VY] = 0.0
+    }
+}

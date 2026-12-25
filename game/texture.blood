@@ -1,0 +1,195 @@
+/// Paints the block textures. All of them come from noise: the project has no image files.
+namespace game
+
+/// Side of one texture, in pixels.
+pub const TEXTURE_SIZE: u64 = 64
+/// Each block has three textures: side, top and bottom.
+pub const PARTS: u64 = 3
+const TOP: u64 = 1
+const BOTTOM: u64 = 2
+
+/// Noise from 0 to 1 that repeats across each texture, so blocks tile seamlessly. `nu`/`nv` set the number of blotches.
+priv fn blotch(seed: u32, u: f64, v: f64, nu: i64, nv: i64) -> f64 {
+    let x: f64 = u * nu.to_f64()
+    let y: f64 = v * nv.to_f64()
+    let ix: i64 = x.floor().to_i64()
+    let iy: i64 = y.floor().to_i64()
+    let tx: f64 = smooth(x - x.floor())
+    let ty: f64 = smooth(y - y.floor())
+    let a: f64 = lerp(hash(seed, wrap(ix, nu), wrap(iy, nv), 0), hash(seed, wrap(ix + 1, nu), wrap(iy, nv), 0), tx)
+    let b: f64 = lerp(hash(seed, wrap(ix, nu), wrap(iy + 1, nv), 0), hash(seed, wrap(ix + 1, nu), wrap(iy + 1, nv), 0), tx)
+    lerp(a, b, ty)
+}
+
+priv fn wrap(i: i64, n: i64) -> i64 { (i + n * 4) % n }
+
+/// Splits the texture into irregular pebbles. Returns the distance to the nearest center, the gap to the second one, and a number for the pebble.
+priv fn pebbles(seed: u32, u: f64, v: f64, nu: i64, nv: i64) -> (f64, f64, f64) {
+    let x: f64 = u * nu.to_f64()
+    let y: f64 = v * nv.to_f64()
+    let ix: i64 = x.floor().to_i64()
+    let iy: i64 = y.floor().to_i64()
+    let near: f64 = 9.0
+    let second: f64 = 9.0
+    let which: f64 = 0.0
+    for jy: i64 in -1..2 {
+        for jx: i64 in -1..2 {
+            let cx: i64 = wrap(ix + jx, nu)
+            let cy: i64 = wrap(iy + jy, nv)
+            let dx: f64 = (ix + jx).to_f64() + 0.15 + hash(seed, cx, cy, 1) * 0.7 - x
+            let dy: f64 = (iy + jy).to_f64() + 0.15 + hash(seed, cx, cy, 2) * 0.7 - y
+            let d: f64 = (dx * dx + dy * dy).sqrt()
+            if d < near {
+                second = near
+                near = d
+                which = hash(seed, cx, cy, 3)
+            } else if d < second {
+                second = d
+            }
+        }
+    }
+    (near, second - near, which)
+}
+
+priv fn mix_rgb(a: [f64; 3], b: [f64; 3], t: f64) -> [f64; 3] {
+    let q: f64 = clamp(t, 0.0, 1.0)
+    [lerp(a[0], b[0], q), lerp(a[1], b[1], q), lerp(a[2], b[2], q)]
+}
+
+priv fn brighten(c: [f64; 3], k: f64) -> [f64; 3] { [c[0] * k, c[1] * k, c[2] * k] }
+
+/// Moss cushions.
+priv fn moss_tex(u: f64, v: f64) -> [f64; 3] {
+    let (near, edge, which) = pebbles(21, u, v, 11, 11)
+    let c: [f64; 3] = mix_rgb([40.0, 112.0, 138.0], [112.0, 184.0, 186.0], which * 0.6 + blotch(22, u, v, 4, 4) * 0.4)
+    brighten(c, 1.12 - near * 0.45 - (if edge < 0.1 { 0.14 } else { 0.0 }))
+}
+
+/// Clay in wavy layers.
+priv fn clay_tex(u: f64, v: f64) -> [f64; 3] {
+    let wave: f64 = v * 5.0 + blotch(23, u, v, 4, 4) * 1.4
+    let layer: f64 = wave - wave.floor()
+    let c: [f64; 3] = mix_rgb([150.0, 62.0, 44.0], [196.0, 98.0, 66.0], hash(24, wrap(wave.floor().to_i64(), 5), 0, 0))
+    brighten(c, 0.9 + blotch(25, u, v, 24, 12) * 0.2 - (if layer < 0.12 { 0.16 } else { 0.0 }))
+}
+
+/// Cracked basalt columns.
+priv fn basalt_tex(u: f64, v: f64) -> [f64; 3] {
+    let (near, edge, which) = pebbles(26, u, v, 4, 4)
+    let c: [f64; 3] = mix_rgb([92.0, 84.0, 108.0], [126.0, 118.0, 138.0], which)
+    let line: f64 = clamp(edge / 0.12, 0.45, 1.0)
+    brighten(c, (1.06 - near * 0.22 + (blotch(27, u, v, 20, 20) - 0.5) * 0.22) * line)
+}
+
+/// Amber-colored gems set in basalt.
+priv fn crystal_tex(u: f64, v: f64) -> [f64; 3] {
+    let (near, edge, which) = pebbles(28, u, v, 5, 5)
+    if which < 0.45 || edge < 0.09 { return brighten(basalt_tex(u, v), 0.85) }
+    mix_rgb([255.0, 232.0, 150.0], [226.0, 128.0, 30.0], near * 1.5 + (which - 0.7) * 0.5)
+}
+
+/// Pale bark with upright grooves; the cut end shows the rings.
+priv fn log_tex(u: f64, v: f64, part: u64) -> [f64; 3] {
+    if part != 0 {
+        let dx: f64 = u - 0.5
+        let dy: f64 = v - 0.5
+        let ring: f64 = (dx * dx + dy * dy).sqrt() * 9.0 + blotch(29, u, v, 5, 5) * 0.9
+        return brighten([222.0, 200.0, 164.0], if ring > 4.6 { 0.72 } else { 0.86 + (ring - ring.floor()) * 0.16 })
+    }
+    let fiber: f64 = blotch(30, u, v, 12, 2) * 0.7 + blotch(31, u, v, 26, 5) * 0.3
+    mix_rgb([134.0, 112.0, 92.0], [226.0, 206.0, 174.0], (fiber - 0.2) * 1.7)
+}
+
+/// Coral polyps, each with a hole in the middle.
+priv fn coral_tex(u: f64, v: f64) -> [f64; 3] {
+    let (near, edge, which) = pebbles(32, u, v, 7, 7)
+    let c: [f64; 3] = mix_rgb([222.0, 74.0, 98.0], [255.0, 138.0, 128.0], which)
+    if near < 0.17 { return brighten(c, 0.58) }
+    brighten(c, 1.12 - near * 0.4 - (if edge < 0.12 { 0.25 } else { 0.0 }))
+}
+
+/// Long bricks in three courses.
+priv fn brick_tex(u: f64, v: f64) -> [f64; 3] {
+    let course: f64 = (v * 3.0).floor()
+    let x: f64 = u * 2.0 + (if course == 1.0 { 0.5 } else { 0.0 })
+    let y: f64 = v * 3.0 - course
+    let in_x: f64 = x - x.floor()
+    let grain: f64 = 0.9 + blotch(33, u, v, 22, 22) * 0.2
+    if in_x < 0.05 || y < 0.08 { return brighten([214.0, 190.0, 170.0], grain) }
+    let tone: f64 = hash(34, wrap(x.floor().to_i64(), 2), course.to_i64(), 0)
+    brighten(mix_rgb([122.0, 34.0, 50.0], [164.0, 54.0, 60.0], tone), grain * (if y > 0.86 { 1.15 } else { 1.0 }))
+}
+
+/// A glowing ember behind a wooden grate.
+priv fn lantern_tex(u: f64, v: f64) -> [f64; 3] {
+    let dx: f64 = (u - 0.5).abs()
+    let dy: f64 = (v - 0.5).abs()
+    if dx.max(dy) > 0.42 || (dx - dy).abs() < 0.035 { return brighten([116.0, 70.0, 48.0], 0.85 + blotch(35, u, v, 16, 16) * 0.3) }
+    mix_rgb([255.0, 250.0, 205.0], [255.0, 176.0, 72.0], (dx * dx + dy * dy).sqrt() * 2.0)
+}
+
+/// Sand combed by the wind.
+priv fn sand_tex(u: f64, v: f64) -> [f64; 3] {
+    let wave: f64 = ((v * 5.0 + blotch(36, u, v, 3, 3) * 1.6) * 6.283185).sin()
+    brighten([236.0, 204.0, 158.0], 0.94 + wave * 0.045 + (blotch(37, u, v, 32, 32) - 0.5) * 0.14)
+}
+
+/// Water with a net of light.
+priv fn water_tex(u: f64, v: f64) -> [f64; 3] {
+    let (_, edge, _) = pebbles(38, u, v, 4, 4)
+    mix_rgb([126.0, 206.0, 214.0], [38.0, 116.0, 150.0], edge * 4.0 + 0.25)
+}
+
+/// Snow with little mounds and sparkles.
+priv fn snow_tex(u: f64, v: f64) -> [f64; 3] {
+    let (_, _, which) = pebbles(39, u, v, 18, 18)
+    if which > 0.96 { return [255.0, 255.0, 255.0] }
+    mix_rgb([206.0, 214.0, 238.0], [248.0, 246.0, 252.0], blotch(40, u, v, 5, 5) * 0.8 + blotch(41, u, v, 14, 14) * 0.3)
+}
+
+/// Four planks laid flat, with grain.
+priv fn plank_tex(u: f64, v: f64) -> [f64; 3] {
+    let row: f64 = (v * 4.0).floor()
+    let y: f64 = v * 4.0 - row
+    let seam: f64 = (u - 0.2 - hash(42, row.to_i64(), 0, 0) * 0.6).abs()
+    if y < 0.08 || seam < 0.012 { return [112.0, 82.0, 62.0] }
+    let grain_line: f64 = blotch(43, u, v, 4, 32) * 0.6 + blotch(44, u, v, 9, 48) * 0.4
+    brighten(mix_rgb([184.0, 146.0, 108.0], [226.0, 194.0, 150.0], grain_line), 0.92 + hash(45, row.to_i64(), 0, 0) * 0.14)
+}
+
+/// The color of one texel; `v` grows upward.
+priv fn color_of(kind: u64, part: u64, u: f64, v: f64) -> [f64; 3] {
+    match kind {
+        // On the sides, the moss darkens toward the bottom, where it stays damp.
+        1 => brighten(moss_tex(u, v), if part == TOP { 1.0 } else if part == BOTTOM { 0.5 } else { 0.5 + v * 0.45 }),
+        2 => clay_tex(u, v),
+        3 => basalt_tex(u, v),
+        4 => crystal_tex(u, v),
+        5 => log_tex(u, v, part),
+        6 => coral_tex(u, v),
+        7 => brick_tex(u, v),
+        8 => lantern_tex(u, v),
+        9 => sand_tex(u, v),
+        10 => water_tex(u, v),
+        11 => snow_tex(u, v),
+        12 => plank_tex(u, v),
+        _ => [0.0, 0.0, 0.0],
+    }
+}
+
+/// Paints every texture in turn, as RGBA: for each kind, its side, top and bottom.
+pub fn paint(mut out: [u8]) {
+    let i: u64 = 0
+    for kind in 0..KINDS {
+        for part in 0..PARTS {
+            for y in 0..TEXTURE_SIZE {
+                for x in 0..TEXTURE_SIZE {
+                    let c: [f64; 3] = color_of(kind, part, (x.to_f64() + 0.5) / 64.0, (y.to_f64() + 0.5) / 64.0)
+                    for k in 0..3 { out[i + k] = clamp(c[k], 0.0, 255.0).to_u8() }
+                    out[i + 3] = 255
+                    i += 4
+                }
+            }
+        }
+    }
+}

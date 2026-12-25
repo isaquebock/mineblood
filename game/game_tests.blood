@@ -1,0 +1,227 @@
+namespace game
+
+/// A world with a clay floor at height 10, around the center.
+priv fn floor_world() -> Vec<u8> {
+    let world: Vec<u8> = Vec.filled(CELLS, AIR)
+    for x: i64 in 120..137 { for z: i64 in 120..137 { put(mut world, x, 10, z, CLAY) } }
+    world
+}
+
+priv fn player(world: [u8]) -> Vec<f64> {
+    let state: Vec<f64> = Vec.filled(SIZE, 0.0)
+    new_player(mut state, world)
+    state
+}
+
+priv fn walk(mut state: Vec<f64>, mut world: Vec<u8>, seconds: f64, forward: f64, buttons: u32) {
+    let t: f64 = 0.0
+    while t < seconds {
+        tick(mut state, mut world, forward, 0.0, buttons, 0.02)
+        t += 0.02
+    }
+}
+
+test "generates the same land for the same seed" {
+    let a: Vec<u8> = Vec.filled(CELLS, AIR)
+    let b: Vec<u8> = Vec.filled(CELLS, AIR)
+    let c: Vec<u8> = Vec.filled(CELLS, AIR)
+    generate_terrain(mut a, 5, 126, 130)
+    generate_terrain(mut b, 5, 126, 130)
+    generate_terrain(mut c, 6, 126, 130)
+    let same: bool = true
+    let other: bool = false
+    for z in 0..LZ {
+        for y in 0..LY {
+            if block_at(a, 127, y, z) != block_at(b, 127, y, z) { same = false }
+            if block_at(a, 127, y, z) != block_at(c, 127, y, z) { other = true }
+        }
+    }
+    assert same && other
+    assert top(a, 127, 128) > SEA_LEVEL
+    assert block_at(a, 127, SEA_LEVEL, 0) == WATER && block_at(a, 127, 0, 0) == BASALT
+}
+
+test "noise stays between 0 and 1" (seed: u64, mut random: std.Tape) {
+    let x: f64 = random.pick(100_000).to_f64() / 100.0
+    let y: f64 = random.pick(100_000).to_f64() / 100.0
+    let r: f64 = noise(random.pick(1_000_000).to_u32(), x, y, x - y)
+    assert r >= 0.0 && r <= 1.0
+}
+
+test "the player stands on the ground" {
+    let world: Vec<u8> = floor_world()
+    let state: Vec<f64> = player(world)
+    state[Y] = 14.0
+    walk(mut state, mut world, 1.5, 0.0, 0)
+    assert (state[Y] - 11.0).abs() < 0.01 && state[ON_GROUND] == 1.0
+}
+
+test "the player walks forward and stops at a wall" {
+    let world: Vec<u8> = floor_world()
+    for x: i64 in 124..134 { for y: i64 in 11..14 { put(mut world, x, y, 124, BASALT) } }
+    let state: Vec<f64> = player(world)
+    walk(mut state, mut world, 2.0, 1.0, RUN_BUTTON)
+    assert state[Z] < 125.35 && state[Z] > 125.29
+}
+
+test "a jump climbs one block but not two" {
+    let world: Vec<u8> = floor_world()
+    let state: Vec<f64> = player(world)
+    let highest: f64 = 0.0
+    for _ in 0..60 {
+        tick(mut state, mut world, 0.0, 0.0, JUMP_BUTTON, 0.02)
+        highest = highest.max(state[Y])
+    }
+    assert highest > 12.05 && highest < 12.9
+}
+
+test "the world edge stops the player" {
+    let world: Vec<u8> = Vec.filled(CELLS, AIR)
+    let state: Vec<f64> = player(world)
+    state[X] = 2.0
+    state[YAW] = 1.5707963
+    walk(mut state, mut world, 3.0, 1.0, RUN_BUTTON)
+    assert state[X] >= 0.3 && state[X] < 0.32 && state[Y] >= 0.0 && state[ON_GROUND] == 1.0
+}
+
+/// A pool three blocks deep, with a basalt shore.
+priv fn pool() -> Vec<u8> {
+    let world: Vec<u8> = floor_world()
+    for x: i64 in 120..137 {
+        for z: i64 in 120..137 {
+            for y: i64 in 11..14 { put(mut world, x, y, z, if z < 126 { BASALT } else { WATER }) }
+        }
+    }
+    world
+}
+
+test "in water the player can swim and climb out on the shore" {
+    let world: Vec<u8> = pool()
+    let state: Vec<f64> = player(world)
+    state[Y] = 11.0
+    walk(mut state, mut world, 1.0, 0.0, JUMP_BUTTON)
+    assert state[Y] > 12.5
+    walk(mut state, mut world, 1.6, 1.0, JUMP_BUTTON)
+    walk(mut state, mut world, 1.0, 0.0, 0)
+    assert state[Z] < 126.0 && (state[Y] - 14.0).abs() < 0.01
+}
+
+test "a hole beside water floods" {
+    let world: Vec<u8> = pool()
+    let state: Vec<f64> = player(world)
+    state[Y] = 14.0
+    state[Z] = 125.5
+    state[PITCH] = -1.5
+    walk(mut state, mut world, 1.0, 0.0, MINE_BUTTON)
+    assert block_at(world, 128, 13, 125) == WATER && state[BAG + BASALT.to_u64()] == 1.0
+}
+
+test "the bottom of the world does not break" {
+    let world: Vec<u8> = Vec.filled(CELLS, AIR)
+    put(mut world, 128, 0, 128, BASALT)
+    let state: Vec<f64> = player(world)
+    state[PITCH] = -1.5
+    walk(mut state, mut world, 2.0, 0.0, MINE_BUTTON)
+    assert block_at(world, 128, 0, 128) == BASALT
+}
+
+test "textures fill every kind and tile at the seams" {
+    let t: Vec<u8> = Vec.filled(KINDS * PARTS * TEXTURE_SIZE * TEXTURE_SIZE * 4, 0)
+    paint(mut t)
+    for kind in 1..KINDS {
+        let i: u64 = (kind * PARTS * TEXTURE_SIZE + 32) * TEXTURE_SIZE * 4 + 40
+        assert t[i] > 0 && t[i + 3] == 255
+    }
+    assert (blotch(1, 0.0, 0.3, 5, 5) - blotch(1, 1.0, 0.3, 5, 5)).abs() < 0.000001
+}
+
+test "mining puts the block in the bag" {
+    let world: Vec<u8> = floor_world()
+    let state: Vec<f64> = player(world)
+    state[PITCH] = -1.5
+    walk(mut state, mut world, 0.3, 0.0, MINE_BUTTON)
+    assert block_at(world, 128, 10, 128) == CLAY && state[PROGRESS] > 0.5
+    let changed: f64 = 0.0
+    for _ in 0..10 {
+        tick(mut state, mut world, 0.0, 0.0, MINE_BUTTON, 0.02)
+        changed = changed.max(state[CHANGED])
+    }
+    assert block_at(world, 128, 10, 128) == AIR
+    assert state[BAG + CLAY.to_u64()] == 1.0
+    assert changed == (index(128, 10, 128) + 1).to_f64()
+}
+
+test "letting go of the button loses the mining progress" {
+    let world: Vec<u8> = floor_world()
+    let state: Vec<f64> = player(world)
+    state[PITCH] = -1.5
+    walk(mut state, mut world, 0.2, 0.0, MINE_BUTTON)
+    walk(mut state, mut world, 0.03, 0.0, 0)
+    assert state[PROGRESS] == 0.0
+}
+
+test "placing uses one block and touches the targeted face" {
+    let world: Vec<u8> = floor_world()
+    let state: Vec<f64> = player(world)
+    state[SELECTED] = BRICK.to_f64()
+    state[PITCH] = -0.7
+    walk(mut state, mut world, 0.1, 0.0, BUILD_BUTTON)
+    assert block_at(world, 128, 11, 126) == AIR
+    state[BAG + BRICK.to_u64()] = 1.0
+    walk(mut state, mut world, 0.1, 0.0, BUILD_BUTTON)
+    assert block_at(world, 128, 11, 126) == BRICK
+    assert state[BAG + BRICK.to_u64()] == 0.0
+}
+
+test "you cannot place a block inside your own body" {
+    let world: Vec<u8> = floor_world()
+    let state: Vec<f64> = player(world)
+    state[SELECTED] = BRICK.to_f64()
+    state[BAG + BRICK.to_u64()] = 3.0
+    state[PITCH] = -1.5
+    walk(mut state, mut world, 0.5, 0.0, BUILD_BUTTON)
+    assert block_at(world, 128, 11, 128) == AIR && state[BAG + BRICK.to_u64()] == 3.0
+}
+
+test "crafting needs the materials and gives two" {
+    let world: Vec<u8> = floor_world()
+    let state: Vec<f64> = player(world)
+    state[SELECTED] = LANTERN.to_f64()
+    state[BAG + CRYSTAL.to_u64()] = 1.0
+    assert !craft(mut state)
+    assert state[BAG + CRYSTAL.to_u64()] == 1.0
+    state[BAG + LOG.to_u64()] = 1.0
+    assert craft(mut state)
+    assert state[BAG + LANTERN.to_u64()] == 2.0 && state[BAG + CRYSTAL.to_u64()] == 0.0
+}
+
+test "one log makes four planks" {
+    let world: Vec<u8> = floor_world()
+    let state: Vec<f64> = player(world)
+    state[SELECTED] = PLANK.to_f64()
+    state[BAG + LOG.to_u64()] = 1.0
+    assert craft(mut state) && !craft(mut state)
+    assert state[BAG + PLANK.to_u64()] == 4.0
+}
+
+priv fn mesh_of(world: [u8], mut out: Vec<f32>) -> u32 { build_mesh(world, 0, 0, false, mut out) }
+
+test "a lone block has six faces, and two side by side have ten" {
+    let world: Vec<u8> = Vec.filled(CELLS, AIR)
+    let out: Vec<f32> = Vec.filled(4096, 0.0)
+    put(mut world, 5, 5, 5, CLAY)
+    assert mesh_of(world, mut out) == 24
+    put(mut world, 6, 5, 5, CLAY)
+    assert mesh_of(world, mut out) == 40
+}
+
+test "a lantern lights what is close to it" {
+    let world: Vec<u8> = Vec.filled(CELLS, AIR)
+    let out: Vec<f32> = Vec.filled(4096, 0.0)
+    put(mut world, 5, 5, 5, CLAY)
+    let _ = mesh_of(world, mut out)
+    assert out[7] == 0.0
+    put(mut world, 5, 7, 5, LANTERN)
+    let _ = mesh_of(world, mut out)
+    assert out[7] > 0.5
+}

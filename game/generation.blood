@@ -1,0 +1,104 @@
+/// World generation: sea, beaches, dunes, snowy ridges, caves, crystals and coral trees.
+namespace game
+
+/// Ground height in this column. Near the edge of the world it is always seabed.
+pub fn height(seed: u32, x: i64, z: i64) -> i64 {
+    let fx: f64 = x.to_f64()
+    let fz: f64 = z.to_f64()
+    let dx: f64 = (fx - 128.0) / 128.0
+    let dz: f64 = (fz - 128.0) / 128.0
+    let far: f64 = dx * dx + dz * dz
+    let land: f64 = clamp(1.7 - far * 1.9, 0.0, 1.0)
+    let relief: f64 = noise(seed + 1, fx / 64.0, 0.0, fz / 64.0) * 0.6 + noise(seed + 2, fx / 26.0, 0.0, fz / 26.0) * 0.3
+        + noise(seed + 3, fx / 9.0, 0.0, fz / 9.0) * 0.1
+    let ridge: f64 = clamp((noise(seed + 4, fx / 70.0, 0.0, fz / 70.0) - 0.48) * 5.0, 0.0, 1.0)
+    let crest: f64 = 1.0 - (noise(seed + 5, fx / 24.0, 0.0, fz / 24.0) * 2.0 - 1.0).abs()
+    // A low hill at the center keeps solid ground where the player spawns.
+    let spawn_hill: f64 = clamp(1.0 - far * 20.0, 0.0, 1.0) * 6.0
+    clamp(5.0 + land * (relief * 34.0 + ridge * crest * 30.0 + spawn_hill), 3.0, 60.0).to_i64()
+}
+
+/// Whether the column is a dune, where the surface is sand and nothing grows.
+priv fn is_dune(seed: u32, x: i64, z: i64) -> bool {
+    noise(seed + 6, x.to_f64() / 48.0, 0.0, z.to_f64() / 48.0) > 0.64
+}
+
+/// The block covering the ground.
+priv fn surface_block(seed: u32, x: i64, z: i64, ground: i64) -> u8 {
+    if ground <= SEA_LEVEL + 1 { return SAND }
+    if ground > 43 + (hash(seed + 7, x, 0, z) * 3.0).to_i64() { return SNOW }
+    if is_dune(seed, x, z) { SAND } else { MOSS }
+}
+
+/// Long tunnels, where two noise fields both pass near zero.
+priv fn is_cave(seed: u32, x: i64, y: i64, z: i64) -> bool {
+    let fx: f64 = x.to_f64()
+    let fy: f64 = y.to_f64()
+    let fz: f64 = z.to_f64()
+    if (noise(seed + 8, fx / 20.0, fy / 13.0, fz / 20.0) - 0.5).abs() > 0.07 { return false }
+    (noise(seed + 9, fx / 20.0, fy / 13.0, fz / 20.0) - 0.5).abs() < 0.07
+}
+
+/// Below the surface: basalt, with crystal veins in the deep parts.
+priv fn rock_block(seed: u32, x: i64, y: i64, z: i64) -> u8 {
+    if y > 30 { return BASALT }
+    if noise(seed + 10, x.to_f64() / 3.0, y.to_f64() / 3.0, z.to_f64() / 3.0) > 0.8 { CRYSTAL } else { BASALT }
+}
+
+/// Fills the columns from `x0` up to, but not including, `x1`.
+pub fn generate_terrain(mut world: [u8], seed: u32, x0: i64, x1: i64) {
+    for x in x0..x1 {
+        for z in 0..LZ {
+            let ground: i64 = height(seed, x, z)
+            let cap: u8 = surface_block(seed, x, z, ground)
+            let soil: u8 = if cap == SAND { SAND } else { CLAY }
+            // Under the sea, caves stay away from the seabed so the water does not stop in midair.
+            let ceiling: i64 = if ground > SEA_LEVEL + 3 { ground } else { ground - 5 }
+            for y in 0..std.num.max(ground, SEA_LEVEL) + 1 {
+                if y > ground {
+                    put(mut world, x, y, z, WATER)
+                } else if y == 0 || y > ceiling || !is_cave(seed, x, y, z) {
+                    put(mut world, x, y, z, if y == ground { cap } else if y > ground - 4 { soil } else { rock_block(seed, x, y, z) })
+                }
+            }
+        }
+    }
+}
+
+/// Plants coral trees on moss, in groves and clearings, away from where the player spawns.
+pub fn plant_trees(mut world: [u8], seed: u32) {
+    for x in 5..LX - 5 {
+        for z in 5..LZ - 5 {
+            let grove: f64 = clamp(noise(seed + 11, x.to_f64() / 30.0, 0.0, z.to_f64() / 30.0) - 0.3, 0.0, 1.0)
+            let near_spawn: bool = (x - LX / 2).abs() < 5 && (z - LZ / 2).abs() < 5
+            if near_spawn || hash(seed + 12, x, 0, z) > grove * 0.045 { continue }
+            let y: i64 = top(world, x, z)
+            if block_at(world, x, y, z) == MOSS { tree(mut world, x, y + 1, z, 4 + (hash(seed + 13, x, 0, z) * 4.0).to_i64()) }
+        }
+    }
+}
+
+/// A trunk with two coral discs on top, like a parasol.
+pub fn tree(mut world: [u8], x: i64, y: i64, z: i64, trunk: i64) {
+    coral_disc(mut world, x, y + trunk / 2, z, 1)
+    coral_disc(mut world, x, y + trunk, z, 3)
+    coral_disc(mut world, x, y + trunk + 1, z, 1)
+    for i in 0..trunk { put(mut world, x, y + i, z, LOG) }
+}
+
+priv fn coral_disc(mut world: [u8], x: i64, y: i64, z: i64, radius: i64) {
+    for dx in -radius..radius + 1 {
+        for dz in -radius..radius + 1 {
+            if dx * dx + dz * dz <= radius * radius + 1 && block_at(world, x + dx, y, z + dz) == AIR {
+                put(mut world, x + dx, y, z + dz, CORAL)
+            }
+        }
+    }
+}
+
+/// Erases the world and generates a whole new one.
+pub fn generate(mut world: [u8], seed: u32) {
+    for i in 0..CELLS { world[i] = AIR }
+    generate_terrain(mut world, seed, 0, LX)
+    plant_trees(mut world, seed)
+}

@@ -1,0 +1,8 @@
+/// `game`: a block game for the browser. It only exports functions and asks the system for nothing.
+Package {
+    name: "game"
+    version: "0.1.0"
+    entry: "game.raiz"
+    caps: []
+    ffi: Ffi { symbols: ["game_*"] }
+}

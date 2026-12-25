@@ -1,0 +1,63 @@
+/// Finds the block the player is looking at.
+namespace game
+
+const REACH: f64 = 5.0
+const FAR: f64 = 1.0e9
+
+/// Distance to the first cell boundary along this axis.
+priv fn first_boundary(origin: f64, dir: f64) -> f64 {
+    if dir > 0.0 { (origin.floor() + 1.0 - origin) / dir } else if dir < 0.0 { (origin.floor() - origin) / dir } else { FAR }
+}
+
+priv fn step_size(dir: f64) -> f64 { if dir == 0.0 { FAR } else { 1.0 / dir.abs() } }
+
+priv fn sign_of(dir: f64) -> i64 { if dir > 0.0 { 1 } else { -1 } }
+
+/// Walks the ray cell by cell and stores in `TARGET` and `SLOT` the first block found, seen through water.
+pub fn aim(mut state: [f64], world: [u8]) {
+    let ox: f64 = state[X]
+    let oy: f64 = state[Y] + EYES
+    let oz: f64 = state[Z]
+    let dx: f64 = -state[YAW].sin() * state[PITCH].cos()
+    let dy: f64 = state[PITCH].sin()
+    let dz: f64 = -state[YAW].cos() * state[PITCH].cos()
+    let c: Cell = Cell { x: ox.floor().to_i64(), y: oy.floor().to_i64(), z: oz.floor().to_i64() }
+    let previous: Cell = c
+    let tx: f64 = first_boundary(ox, dx)
+    let ty: f64 = first_boundary(oy, dy)
+    let tz: f64 = first_boundary(oz, dz)
+    let t: f64 = 0.0
+    state[TARGET] = 0.0
+    while t <= REACH {
+        if is_solid(block_at(world, c.x, c.y, c.z)) {
+            state[TARGET] = 1.0
+            store(mut state, TARGET + 1, c)
+            store(mut state, SLOT, previous)
+            return
+        }
+        previous = c
+        if tx <= ty && tx <= tz {
+            t = tx
+            tx += step_size(dx)
+            c.x += sign_of(dx)
+        } else if ty <= tz {
+            t = ty
+            ty += step_size(dy)
+            c.y += sign_of(dy)
+        } else {
+            t = tz
+            tz += step_size(dz)
+            c.z += sign_of(dz)
+        }
+    }
+}
+
+priv fn store(mut state: [f64], at: u64, c: Cell) {
+    state[at] = c.x.to_f64()
+    state[at + 1] = c.y.to_f64()
+    state[at + 2] = c.z.to_f64()
+}
+
+pub fn cell_at(state: [f64], at: u64) -> Cell {
+    Cell { x: state[at].to_i64(), y: state[at + 1].to_i64(), z: state[at + 2].to_i64() }
+}

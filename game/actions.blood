@@ -1,0 +1,80 @@
+/// Mining, placing and crafting.
+namespace game
+
+/// Seconds needed to break a block.
+pub fn hardness(kind: u8) -> f64 {
+    match kind {
+        6 => 0.15,
+        1 | 2 | 9 => 0.4,
+        5 | 12 => 0.6,
+        8 | 11 => 0.3,
+        4 => 1.3,
+        _ => 0.9,
+    }
+}
+
+priv fn change_block(mut state: [f64], mut world: [u8], c: Cell, new_kind: u8, old_kind: u8) {
+    put(mut world, c.x, c.y, c.z, new_kind)
+    state[CHANGED] = (index(c.x, c.y, c.z) + 1).to_f64()
+    state[CHANGED_KIND] = old_kind.to_f64()
+}
+
+/// Whether the hole opened at `c` floods: there is water above it or beside it.
+priv fn floods(world: [u8], c: Cell) -> bool {
+    block_at(world, c.x, c.y + 1, c.z) == WATER || block_at(world, c.x + 1, c.y, c.z) == WATER || block_at(world, c.x - 1, c.y, c.z) == WATER
+        || block_at(world, c.x, c.y, c.z + 1) == WATER || block_at(world, c.x, c.y, c.z - 1) == WATER
+}
+
+/// Wears down the targeted block; when it breaks, it goes into the bag. The bottom of the world does not break.
+pub fn mine(mut state: [f64], mut world: [u8], dt: f64) {
+    if state[TARGET] == 0.0 { return }
+    let c: Cell = cell_at(state, TARGET + 1)
+    if c.y == 0 { return }
+    let kind: u8 = block_at(world, c.x, c.y, c.z)
+    state[PROGRESS] += dt / hardness(kind)
+    if state[PROGRESS] < 1.0 { return }
+    state[PROGRESS] = 0.0
+    state[TARGET] = 0.0
+    state[BAG + kind.to_u64()] += 1.0
+    change_block(mut state, mut world, c, if floods(world, c) { WATER } else { AIR }, kind)
+}
+
+/// Puts the selected block into the targeted empty slot, if the player has one and is not standing there.
+pub fn place(mut state: [f64], mut world: [u8]) {
+    let kind: u8 = state[SELECTED].to_u8()
+    let stored: u64 = BAG + kind.to_u64()
+    if state[TARGET] == 0.0 || state[COOLDOWN] > 0.0 || state[stored] < 1.0 { return }
+    let c: Cell = cell_at(state, SLOT)
+    if !inside(c.x, c.y, c.z) || is_solid(block_at(world, c.x, c.y, c.z)) { return }
+    let was: u8 = block_at(world, c.x, c.y, c.z)
+    put(mut world, c.x, c.y, c.z, kind)
+    if collides(world, state[X], state[Y], state[Z]) {
+        put(mut world, c.x, c.y, c.z, was)
+        return
+    }
+    state[stored] -= 1.0
+    state[COOLDOWN] = 0.22
+    change_block(mut state, mut world, c, kind, kind)
+}
+
+priv fn trade(mut state: [f64], kind_a: u8, need_a: f64, kind_b: u8, need_b: f64, result: u8, amount: f64) -> bool {
+    let index_a: u64 = BAG + kind_a.to_u64()
+    let index_b: u64 = BAG + kind_b.to_u64()
+    if state[index_a] < need_a || state[index_b] < need_b { return false }
+    state[index_a] -= need_a
+    state[index_b] -= need_b
+    state[BAG + result.to_u64()] += amount
+    true
+}
+
+/// Crafts the selected item, if it has a recipe and there is material. Returns whether it worked.
+///
+/// Brick: 1 clay and 1 basalt. Lantern: 1 crystal and 1 log. Plank: 1 log.
+pub fn craft(mut state: [f64]) -> bool {
+    match state[SELECTED].to_u8() {
+        7 => trade(mut state, CLAY, 1.0, BASALT, 1.0, BRICK, 2.0),
+        8 => trade(mut state, CRYSTAL, 1.0, LOG, 1.0, LANTERN, 2.0),
+        12 => trade(mut state, LOG, 1.0, LOG, 0.0, PLANK, 4.0),
+        _ => false,
+    }
+}

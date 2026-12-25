@@ -1,0 +1,27 @@
+/// One simulation step.
+namespace game
+
+pub const JUMP_BUTTON: u32 = 1
+pub const MINE_BUTTON: u32 = 2
+pub const BUILD_BUTTON: u32 = 4
+pub const RUN_BUTTON: u32 = 8
+
+/// Advances `raw_dt` seconds with the buttons held down.
+pub fn tick(mut state: [f64], mut world: [u8], forward: f64, strafe: f64, buttons: u32, raw_dt: f64) {
+    let dt: f64 = clamp(raw_dt, 0.0, 0.05)
+    state[CHANGED] = 0.0
+    state[COOLDOWN] = clamp(state[COOLDOWN] - dt, 0.0, 1.0)
+    state[TIME] = (state[TIME] + dt / DAY_LENGTH) % 1.0
+    move_player(mut state, world, clamp(forward, -1.0, 1.0), clamp(strafe, -1.0, 1.0), buttons & JUMP_BUTTON != 0, buttons & RUN_BUTTON != 0, dt)
+
+    let previous: Cell = cell_at(state, TARGET + 1)
+    let was_aiming: bool = state[TARGET] == 1.0
+    aim(mut state, world)
+    let same_target: bool = was_aiming && state[TARGET] == 1.0 && cell_at(state, TARGET + 1) == previous
+    if !same_target || buttons & MINE_BUTTON == 0 { state[PROGRESS] = 0.0 }
+    if buttons & MINE_BUTTON != 0 {
+        mine(mut state, mut world, dt)
+    } else if buttons & BUILD_BUTTON != 0 {
+        place(mut state, mut world)
+    }
+}

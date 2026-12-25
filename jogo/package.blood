@@ -1,8 +1,0 @@
-/// `voxel`: um jogo de blocos para o navegador. Só exporta funções; não pede nada ao sistema.
-Package {
-    name: "voxel"
-    version: "0.1.0"
-    entry: "voxel.raiz"
-    caps: []
-    ffi: Ffi { symbols: ["jogo_*"] }
-}

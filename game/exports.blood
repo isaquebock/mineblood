@@ -1,0 +1,32 @@
+/// The functions JavaScript calls. A slice becomes two arguments: pointer and length.
+namespace game
+
+/// How many numbers the state buffer needs.
+@export("game_size")
+pub fn size() -> u32 { SIZE.to_u32() }
+
+@export("game_generate")
+pub fn export_generate(mut world: [u8], seed: u32) { generate(mut world, seed) }
+
+@export("game_new_player")
+pub fn export_new_player(mut state: [f64], world: [u8]) { new_player(mut state, world) }
+
+@export("game_tick")
+pub fn export_tick(mut state: [f64], mut world: [u8], forward: f64, strafe: f64, buttons: u32, dt: f64) {
+    tick(mut state, mut world, forward, strafe, buttons, dt)
+}
+
+@export("game_craft")
+pub fn export_craft(mut state: [f64]) -> u32 { if craft(mut state) { 1 } else { 0 } }
+
+@export("game_mesh")
+pub fn export_mesh(world: [u8], px: u32, pz: u32, water: u32, mut out: [f32]) -> u32 {
+    build_mesh(world, px.to_i64(), pz.to_i64(), water != 0, mut out)
+}
+
+/// Paints the textures; `out` needs `game_texture_size` bytes.
+@export("game_paint")
+pub fn export_paint(mut out: [u8]) { paint(mut out) }
+
+@export("game_texture_size")
+pub fn export_texture_size() -> u32 { (KINDS * PARTS * TEXTURE_SIZE * TEXTURE_SIZE * 4).to_u32() }

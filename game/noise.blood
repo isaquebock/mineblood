@@ -1,0 +1,33 @@
+/// Smooth, repeatable noise: the same seed always gives the same value.
+namespace game
+
+/// A number from 0 to 1 for an integer point.
+@overflow(wrap)
+pub fn hash(seed: u32, x: i64, y: i64, z: i64) -> f64 {
+    let a: u32 = (x + 4096).to_u32() * 374761393
+    let b: u32 = (y + 4096).to_u32() * 668265263
+    let c: u32 = (z + 4096).to_u32() * 2246822519
+    let h: u32 = (a ^ b ^ c) + seed * 3266489917
+    h = (h ^ h >> 15) * 2246822519
+    h = (h ^ h >> 13) * 3266489917
+    (h ^ h >> 16).to_f64() / 4294967296.0
+}
+
+priv fn smooth(t: f64) -> f64 { t * t * (3.0 - 2.0 * t) }
+
+priv fn lerp(a: f64, b: f64, t: f64) -> f64 { a + (b - a) * t }
+
+/// Noise from 0 to 1, interpolated between the neighboring integer points.
+pub fn noise(seed: u32, x: f64, y: f64, z: f64) -> f64 {
+    let ix: i64 = x.floor().to_i64()
+    let iy: i64 = y.floor().to_i64()
+    let iz: i64 = z.floor().to_i64()
+    let tx: f64 = smooth(x - x.floor())
+    let ty: f64 = smooth(y - y.floor())
+    let tz: f64 = smooth(z - z.floor())
+    let a: f64 = lerp(hash(seed, ix, iy, iz), hash(seed, ix + 1, iy, iz), tx)
+    let b: f64 = lerp(hash(seed, ix, iy, iz + 1), hash(seed, ix + 1, iy, iz + 1), tx)
+    let c: f64 = lerp(hash(seed, ix, iy + 1, iz), hash(seed, ix + 1, iy + 1, iz), tx)
+    let d: f64 = lerp(hash(seed, ix, iy + 1, iz + 1), hash(seed, ix + 1, iy + 1, iz + 1), tx)
+    lerp(lerp(a, b, tz), lerp(c, d, tz), ty)
+}
