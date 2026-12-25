@@ -1,0 +1,7 @@
+/// `servidor`: entrega os arquivos do jogo ao navegador, só neste computador.
+Package {
+    name: "servidor"
+    version: "0.1.0"
+    entry: "servidor.main"
+    deps: [Dep { name: "http", source: .Blood, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }]
+}
