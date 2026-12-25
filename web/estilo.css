@@ -17,3 +17,9 @@ canvas { position: fixed; inset: 0; width: 100%; height: 100%; }
 .vaga.vazia { color: #fdeee499; }
 .vaga.vazia i { opacity: .4; }
 .vaga[aria-pressed=true] { border-color: #ffb638; }
+
+#aviso {
+  position: fixed; bottom: 88px; left: 50%; transform: translateX(-50%); margin: 0; padding: 4px 12px;
+  border-radius: 8px; background: #1c0d16cc; white-space: nowrap;
+}
+#aviso:empty { display: none; }
