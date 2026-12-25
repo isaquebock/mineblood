@@ -1,0 +1,42 @@
+namespace voxel
+
+/// Um mundo só com um chão de argila na altura 10, em volta do centro.
+priv fn piso() -> Vec<u8> {
+    let mundo: Vec<u8> = Vec.filled(CELULAS, AR)
+    for x: i64 in 56..73 { for z: i64 in 56..73 { por(mut mundo, x, 10, z, ARGILA) } }
+    mundo
+}
+
+priv fn jogador(mundo: [u8]) -> Vec<f64> {
+    let st: Vec<f64> = Vec.filled(TAMANHO, 0.0)
+    novo_jogador(mut st, mundo)
+    st
+}
+
+priv fn andar(mut st: Vec<f64>, mut mundo: Vec<u8>, segundos: f64, frente: f64, botoes: u32) {
+    let t: f64 = 0.0
+    while t < segundos {
+        passo(mut st, mut mundo, frente, 0.0, botoes, 0.02)
+        t += 0.02
+    }
+}
+
+test "gera sempre a mesma ilha para a mesma semente" {
+    let a: Vec<u8> = Vec.filled(CELULAS, AR)
+    let b: Vec<u8> = Vec.filled(CELULAS, AR)
+    let c: Vec<u8> = Vec.filled(CELULAS, AR)
+    gerar_terreno(mut a, 5, 62, 66)
+    gerar_terreno(mut b, 5, 62, 66)
+    gerar_terreno(mut c, 6, 62, 66)
+    let iguais: bool = true
+    let outra: bool = false
+    for z in 0..LZ {
+        for y in 0..LY {
+            if bloco(a, 63, y, z) != bloco(b, 63, y, z) { iguais = false }
+            if bloco(a, 63, y, z) != bloco(c, 63, y, z) { outra = true }
+        }
+    }
+    assert iguais && outra
+    assert bloco(a, 63, topo(a, 63, 64), 64) == MUSGO
+    assert topo(a, 63, 0) == -1
+}
