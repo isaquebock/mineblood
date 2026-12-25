@@ -33,8 +33,12 @@ function reservar(n, bytes) {
 // ── Mundo ──────────────────────────────────────────────────────────────────────────────────
 
 function malhar(px, pz) {
-  const vertices = blood.jogo_malhar(mundo.p, mundo.n, px, pz, malha.p, malha.n);
-  cena.trocarMalha(pz * PEDACOS + px, new Float32Array(blood.memory.buffer, malha.p, vertices * 8), vertices);
+  const centro = [(px + 0.5) * PEDACO, (pz + 0.5) * PEDACO];
+  for (const agua of [0, 1]) {
+    const vertices = blood.jogo_malhar(mundo.p, mundo.n, px, pz, agua, malha.p, malha.n);
+    const chave = (pz * PEDACOS + px) * 2 + agua;
+    if (vertices || cena.malhas.has(chave)) cena.trocarMalha(chave, new Float32Array(blood.memory.buffer, malha.p, vertices * 8), vertices, centro, agua === 1);
+  }
 }
 
 function malharTudo() {
