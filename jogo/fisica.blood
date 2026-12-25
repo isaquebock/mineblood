@@ -21,3 +21,7 @@ pub fn colide(mundo: [u8], x: f64, y: f64, z: f64) -> bool {
     }
     false
 }
+
+priv fn colide_em(st: [f64], mundo: [u8], eixo: u64, valor: f64) -> bool {
+    colide(mundo, if eixo == X { valor } else { st[X] }, if eixo == Y { valor } else { st[Y] }, if eixo == Z { valor } else { st[Z] })
+}
