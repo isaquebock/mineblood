@@ -15,3 +15,6 @@ pub fn exportar_novo_jogador(mut st: [f64], mundo: [u8]) { novo_jogador(mut st, 
 pub fn exportar_passo(mut st: [f64], mut mundo: [u8], frente: f64, lado: f64, botoes: u32, dt: f64) {
     passo(mut st, mut mundo, frente, lado, botoes, dt)
 }
+
+@export("jogo_fabricar")
+pub fn exportar_fabricar(mut st: [f64]) -> u32 { if fabricar(mut st) { 1 } else { 0 } }
