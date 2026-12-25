@@ -1,0 +1,10 @@
+/// Gera a ilha flutuante: relevo, cavernas, cristais e árvores de coral.
+namespace voxel
+
+/// Quanto a ilha existe nesta coluna: positivo é terra, zero ou menos é céu.
+pub fn massa(semente: u32, x: i64, z: i64) -> f64 {
+    let dx: f64 = (x - LX / 2).to_f64() / 50.0
+    let dz: f64 = (z - LZ / 2).to_f64() / 50.0
+    let borda: f64 = ruido(semente + 1, x.to_f64() / 17.0, 0.0, z.to_f64() / 17.0) - 0.5
+    limitar(1.0 - dx * dx - dz * dz + borda * 0.7, -1.0, 1.0)
+}
