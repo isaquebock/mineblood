@@ -99,3 +99,10 @@ function mostrarBarra() {
     b.setAttribute('aria-label', `${NOMES[i + 1]}: ${n}`);
   });
 }
+
+let apagar;
+function avisar(texto) {
+  $('aviso').textContent = texto;
+  clearTimeout(apagar);
+  apagar = setTimeout(() => { $('aviso').textContent = ''; }, 2200);
+}
