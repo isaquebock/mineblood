@@ -37,6 +37,14 @@ priv fn rocha(semente: u32, x: i64, y: i64, z: i64) -> u8 {
     if ruido(semente + 6, fx / 3.0, fy / 3.0, fz / 3.0) > 0.8 { CRISTAL } else { BASALTO }
 }
 
+/// Um tronco com dois discos de coral, como um guarda-sol.
+pub fn arvore(mut mundo: [u8], x: i64, y: i64, z: i64, altura: i64) {
+    disco_de_coral(mut mundo, x, y + altura / 2, z, 1)
+    disco_de_coral(mut mundo, x, y + altura, z, 3)
+    disco_de_coral(mut mundo, x, y + altura + 1, z, 1)
+    for i in 0..altura { por(mut mundo, x, y + i, z, TRONCO) }
+}
+
 priv fn disco_de_coral(mut mundo: [u8], x: i64, y: i64, z: i64, raio: i64) {
     for dx in -raio..raio + 1 {
         for dz in -raio..raio + 1 {
