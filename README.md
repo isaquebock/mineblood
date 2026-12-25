@@ -24,3 +24,25 @@ dist/servidor
 ```
 
 `PORTA=8080 dist/servidor` usa outra porta.
+
+## Jogar
+
+Precisa de teclado e de um navegador com WebGL 2.
+
+| Controle | Ação |
+|---|---|
+| WASD | andar |
+| Mouse ou setas | olhar |
+| Espaço / Shift | pular / correr |
+| Botão esquerdo ou F | minerar (segure) |
+| Botão direito ou G | construir |
+| 1 a 8 ou roda | escolher bloco |
+| C | fabricar o bloco escolhido |
+| Esc | pausar |
+
+| Receita | Material | Rende |
+|---|---|---|
+| Tijolo | 1 argila + 1 basalto | 2 |
+| Lanterna | 1 cristal + 1 tronco | 2 |
+
+Um dia dura cinco minutos. Os cristais ficam no fundo da ilha, e quem cai dela volta ao centro. O mundo é salvo no navegador ao pausar e a cada cinco segundos.
