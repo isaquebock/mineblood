@@ -274,8 +274,8 @@ addEventListener('keydown', (ev) => {
   ev.preventDefault();
   if (ev.repeat) return;
   if (ev.code === 'KeyC') return fabricar();
-  const n = Number(ev.code.match(/^Digit([1-8])$/)?.[1]);
-  if (n) return escolher(n);
+  const vaga = ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6', 'Digit7', 'Digit8', 'Digit9', 'Digit0', 'Minus'].indexOf(ev.code);
+  if (vaga >= 0) return escolher(NA_BARRA[vaga]);
   apertar(ev.code);
 });
 addEventListener('keyup', (ev) => teclas.delete(ev.code));
