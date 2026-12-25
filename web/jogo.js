@@ -58,3 +58,11 @@ function criarMundo(salvo) {
   malharTudo();
   mostrarBarra();
 }
+
+function salvar() {
+  try {
+    localStorage.setItem(CHAVE, JSON.stringify({ semente, mudancas, estado: [...estado()] }));
+  } catch {
+    avisar('Não deu para salvar o mundo neste navegador');
+  }
+}
