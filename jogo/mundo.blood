@@ -23,3 +23,6 @@ pub struct Celula { x: i64, y: i64, z: i64 }
 pub fn dentro(x: i64, y: i64, z: i64) -> bool {
     x >= 0 && x < LX && y >= 0 && y < LY && z >= 0 && z < LZ
 }
+
+/// Posição da célula no buffer. Só vale para células dentro do mundo.
+pub fn indice(x: i64, y: i64, z: i64) -> u64 { (x + z * LX + y * LX * LZ).to_u64() }
