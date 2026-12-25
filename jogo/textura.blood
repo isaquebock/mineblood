@@ -156,3 +156,23 @@ priv fn tabua(u: f64, v: f64) -> [f64; 3] {
     let veio: f64 = mancha(43, u, v, 4, 32) * 0.6 + mancha(44, u, v, 9, 48) * 0.4
     clarear(misturar([184.0, 146.0, 108.0], [226.0, 194.0, 150.0], veio), 0.92 + acaso(45, fila.to_i64(), 0, 0) * 0.14)
 }
+
+/// A cor de um ponto da textura; `v` cresce para cima.
+priv fn cor(tipo: u64, parte: u64, u: f64, v: f64) -> [f64; 3] {
+    match tipo {
+        // Nas laterais o musgo escurece até a base, onde fica úmido.
+        1 => clarear(musgo(u, v), if parte == TOPO { 1.0 } else if parte == BASE { 0.5 } else { 0.5 + v * 0.45 }),
+        2 => argila(u, v),
+        3 => basalto(u, v),
+        4 => cristal(u, v),
+        5 => tronco(u, v, parte),
+        6 => coral(u, v),
+        7 => tijolo(u, v),
+        8 => lanterna(u, v),
+        9 => areia(u, v),
+        10 => agua(u, v),
+        11 => neve(u, v),
+        12 => tabua(u, v),
+        _ => [0.0, 0.0, 0.0],
+    }
+}
