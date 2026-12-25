@@ -77,3 +77,14 @@ function lerSalvo() {
 }
 
 // ── Mochila ────────────────────────────────────────────────────────────────────────────────
+
+const vagas = NOMES.slice(1).map((nome, i) => {
+  const b = document.createElement('button');
+  b.className = 'vaga';
+  b.style.setProperty('--cor', CORES[i + 1]);
+  b.append(document.createElement('i'), document.createElement('span'));
+  b.addEventListener('click', () => { escolher(i + 1); b.blur(); });
+  b.title = nome;
+  $('barra').append(b);
+  return b;
+});
