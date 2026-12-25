@@ -202,6 +202,42 @@ export class Cena {
     return l / Math.max(a, 1);
   }
 
+  /** `mira` é a célula mirada, ou null; `progresso` vai de 0 a 1 enquanto ela quebra. */
+  desenhar({ olho, giro, inclinacao, hora, tempo, mira, progresso }) {
+    const { gl } = this;
+    const proporcao = this.ajustarTamanho();
+    const e = eixos(giro, inclinacao);
+    const camera = vezes(perspectiva(CAMPO, proporcao, 0.05, 260), visao(olho, e));
+    const sol = Math.sin(hora * Math.PI * 2);
+    gl.clear(gl.DEPTH_BUFFER_BIT);
+
+    gl.disable(gl.DEPTH_TEST);
+    gl.useProgram(this.ceu.p);
+    gl.uniform3fv(this.ceu.direita, e.direita);
+    gl.uniform3fv(this.ceu.cima, e.cima);
+    gl.uniform3fv(this.ceu.tras, e.tras);
+    const t = Math.tan(CAMPO / 2);
+    gl.uniform2f(this.ceu.abertura, t * proporcao, t);
+    gl.uniform1f(this.ceu.sol, sol);
+    gl.uniform1f(this.ceu.hora, hora);
+    gl.bindVertexArray(this.vazio);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+    gl.enable(gl.DEPTH_TEST);
+    gl.useProgram(this.blocos.p);
+    gl.uniformMatrix4fv(this.blocos.camera, false, camera);
+    gl.uniform3fv(this.blocos.paleta, paleta);
+    gl.uniform3fv(this.blocos.olho, olho);
+    gl.uniform1f(this.blocos.sol, sol);
+    gl.uniform1f(this.blocos.tempo, tempo);
+    for (const m of this.malhas.values()) {
+      if (!m.n) continue;
+      gl.bindVertexArray(m.vao);
+      gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_INT, 0);
+    }
+    if (mira) this.marcar(camera, mira, progresso);
+  }
+
   marcar(camera, mira, progresso) {
     const { gl, linha } = this;
     gl.useProgram(linha.p);
