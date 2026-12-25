@@ -3,26 +3,26 @@ body { margin: 0; height: 100dvh; overflow: hidden; background: #1c0d16; color: 
 canvas { position: fixed; inset: 0; width: 100%; height: 100%; }
 [hidden] { display: none !important; }
 
-#mira {
+#crosshair {
   position: fixed; top: 50%; left: 50%; width: 10px; height: 10px; margin: -5px;
   border: 2px solid #fff; border-radius: 50%; box-shadow: 0 0 0 1px #0008;
 }
 
-#barra { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; }
-.vaga {
+#hotbar { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; }
+.slot {
   position: relative; width: 56px; height: 60px; padding: 6px 0 0; border: 2px solid transparent; border-radius: 10px;
   background: #1c0d16cc; color: inherit; font: 600 13px/1 system-ui, sans-serif; font-variant-numeric: tabular-nums; cursor: pointer;
 }
-.vaga canvas { position: static; display: block; width: 30px; height: 30px; margin: 0 auto 5px; border-radius: 4px; }
-.vaga.vazia { color: #fdeee499; }
-.vaga.vazia canvas { opacity: .4; }
-.vaga[aria-pressed=true] { border-color: #ffb638; }
+.slot canvas { position: static; display: block; width: 30px; height: 30px; margin: 0 auto 5px; border-radius: 4px; }
+.slot.empty { color: #fdeee499; }
+.slot.empty canvas { opacity: .4; }
+.slot[aria-pressed=true] { border-color: #ffb638; }
 
-#aviso {
+#notice {
   position: fixed; bottom: 88px; left: 50%; transform: translateX(-50%); margin: 0; padding: 4px 12px;
   border-radius: 8px; background: #1c0d16cc; white-space: nowrap;
 }
-#aviso:empty { display: none; }
+#notice:empty { display: none; }
 
 #menu {
   position: fixed; inset: 0; overflow: auto; padding: 32px max(24px, 8vw);
@@ -30,14 +30,14 @@ canvas { position: fixed; inset: 0; width: 100%; height: 100%; }
 }
 h1 { margin: 0; font-size: clamp(48px, 10vw, 96px); line-height: 1; color: #ff8a70; }
 p { margin: 0; max-width: 52ch; }
-.botoes { display: flex; flex-wrap: wrap; gap: 12px; }
-.botoes button { min-height: 48px; padding: 0 24px; border: 2px solid #ffb638; border-radius: 10px; background: #ffb638; color: #1c0d16; font: 600 16px system-ui, sans-serif; cursor: pointer; }
-.botoes .discreto { background: transparent; color: inherit; }
-.botoes button:disabled { opacity: .6; cursor: default; }
+.buttons { display: flex; flex-wrap: wrap; gap: 12px; }
+.buttons button { min-height: 48px; padding: 0 24px; border: 2px solid #ffb638; border-radius: 10px; background: #ffb638; color: #1c0d16; font: 600 16px system-ui, sans-serif; cursor: pointer; }
+.buttons .muted { background: transparent; color: inherit; }
+.buttons button:disabled { opacity: .6; cursor: default; }
 :focus-visible { outline: 3px solid #7fe0cf; outline-offset: 2px; }
 dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 4px 24px; max-width: 800px; margin: 0; }
 dl div { display: flex; gap: 8px; }
 dt { font-weight: 600; white-space: nowrap; }
 dd { margin: 0; }
 
-@media (max-width: 720px) { .vaga { width: 30px; } .vaga canvas { width: 24px; height: 24px; } #barra { gap: 2px; } }
+@media (max-width: 720px) { .slot { width: 30px; } .slot canvas { width: 24px; height: 24px; } #hotbar { gap: 2px; } }

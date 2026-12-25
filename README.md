@@ -1,82 +1,82 @@
 # Voxel in Blood
 
-Um jogo de blocos em primeira pessoa, escrito em [Blood](https://github.com/anomalyco/blood) e WebAssembly. Você explora serras, praias e cavernas, quebra blocos, constrói e fabrica.
+A block game in first person, written in [Blood](https://github.com/anomalyco/blood) and WebAssembly. Explore mountains, beaches and caves, break blocks, build, and craft.
 
-> **Projeto de estudo.** Não tem nenhuma ligação com a Mojang nem com a Microsoft, e não é aprovado por elas. Minecraft é marca da Mojang. Este é um jogo original: nome, código, blocos, texturas e mundo são próprios, e nada foi copiado do Minecraft.
+> **Study project.** It has no connection with Mojang or Microsoft, and is not endorsed by them. Minecraft is a trademark of Mojang. This is an original game: the name, code, blocks, textures and world are its own, and nothing was copied from Minecraft.
 
-As texturas são pintadas por código, sem nenhum arquivo de imagem.
+The textures are painted by code, with no image files.
 
-> A Blood está em pré-alpha e muda sem compatibilidade. O projeto fixa a versão 0.0.21 em `workspace.blood`.
+> Blood is in pre-alpha and changes without compatibility. The project pins version 0.0.21 in `workspace.blood`.
 
-## Rodar
+## Run
 
-No macOS 15 ou mais novo, com Apple Silicon e as ferramentas de linha de comando do Xcode:
+On macOS 15 or newer, with Apple Silicon and the Xcode command line tools:
 
 ```sh
 curl -fsSLO https://github.com/anomalyco/blood/raw/HEAD/tools/install/install.sh
 sh install.sh --version 0.0.21
-brew install llvm lld   # o clang da Apple não gera WebAssembly
+brew install llvm lld   # Apple's clang cannot emit WebAssembly
 ```
 
-Compile e abra <http://127.0.0.1:3000>:
+Build, then open <http://127.0.0.1:3000>:
 
 ```sh
 ./build.sh
-dist/servidor
+dist/server
 ```
 
-`PORTA=8080 dist/servidor` usa outra porta.
+`PORT=8080 dist/server` uses another port.
 
-## Jogar
+## Play
 
-Precisa de teclado e de um navegador com WebGL 2.
+You need a keyboard and a browser with WebGL 2.
 
-| Controle | Ação |
+| Control | Action |
 |---|---|
-| WASD | andar |
-| Mouse ou setas | olhar |
-| Espaço / Shift | pular ou nadar / correr |
-| Botão esquerdo ou F | minerar (segure) |
-| Botão direito ou G | construir |
-| 1 a 9, 0, - ou roda | escolher bloco |
-| C | fabricar o bloco escolhido |
-| Esc | pausar |
+| WASD | move |
+| Mouse or arrows | look |
+| Space / Shift | jump or swim / run |
+| Left button or F | mine (hold) |
+| Right button or G | place |
+| 1–9, 0, - or wheel | choose a block |
+| C | craft the selected block |
+| Esc | pause |
 
-| Receita | Material | Rende |
+| Recipe | Material | Makes |
 |---|---|---|
-| Tábua | 1 tronco | 4 |
-| Tijolo | 1 argila + 1 basalto | 2 |
-| Lanterna | 1 cristal + 1 tronco | 2 |
+| Plank | 1 log | 4 |
+| Brick | 1 clay + 1 basalt | 2 |
+| Lantern | 1 crystal + 1 log | 2 |
 
-Um dia dura cinco minutos. Os cristais ficam nas partes fundas, muitas vezes à mostra nas cavernas. Um buraco aberto ao lado da água se enche. O mundo é salvo no navegador ao pausar e a cada cinco segundos.
+A day lasts five minutes. Crystals sit in the deep parts, often exposed in caves. A hole dug beside water floods. The world is saved in the browser when you pause and every five seconds.
 
-## Como funciona
+## How it works
 
-A Blood cuida de tudo que é jogo; o JavaScript só lê a entrada e desenha.
+Blood handles all the game logic; JavaScript only reads input and draws.
 
-| Arquivo | O que faz |
+| File | What it does |
 |---|---|
-| [`jogo/mundo.blood`](jogo/mundo.blood) | o mundo, 256 × 64 × 256 blocos, um byte cada |
-| [`jogo/ruido.blood`](jogo/ruido.blood), [`geracao.blood`](jogo/geracao.blood) | relevo, mar, dunas, neve, cavernas, cristais e árvores, a partir de uma semente |
-| [`jogo/textura.blood`](jogo/textura.blood) | as texturas dos blocos, pintadas com ruído |
-| [`jogo/fisica.blood`](jogo/fisica.blood) | andar, pular, nadar e bater nos blocos |
-| [`jogo/mira.blood`](jogo/mira.blood) | o bloco para onde o jogador olha |
-| [`jogo/acoes.blood`](jogo/acoes.blood) | minerar, construir e fabricar |
-| [`jogo/malha.blood`](jogo/malha.blood) | as faces visíveis, com sombra nos cantos e luz das lanternas |
-| [`jogo/exports.blood`](jogo/exports.blood) | as funções que o JavaScript chama |
-| [`web/`](web) | página, entrada, efeitos e desenho em WebGL 2 |
-| [`servidor/`](servidor/main.blood) | servidor de arquivos, também em Blood |
+| [`game/world.blood`](game/world.blood) | the world, 256 × 64 × 256 blocks, one byte each |
+| [`game/noise.blood`](game/noise.blood), [`generation.blood`](game/generation.blood) | relief, sea, dunes, snow, caves, crystals and trees, from a seed |
+| [`game/texture.blood`](game/texture.blood) | the block textures, painted with noise |
+| [`game/physics.blood`](game/physics.blood) | walking, jumping, swimming and bumping into blocks |
+| [`game/aim.blood`](game/aim.blood) | the block the player is looking at |
+| [`game/actions.blood`](game/actions.blood) | mining, placing and crafting |
+| [`game/mesh.blood`](game/mesh.blood) | the visible faces, with corner shading and lantern light |
+| [`game/exports.blood`](game/exports.blood) | the functions JavaScript calls |
+| [`web/`](web) | page, input, effects and WebGL 2 drawing |
+| [`server/`](server/main.blood) | file server, also written in Blood |
 
-O mundo e o estado do jogador são vetores na memória do WebAssembly, que o JavaScript lê direto. O mundo salvo guarda só a semente e os blocos mudados.
+The world and the player state are vectors in WebAssembly memory, which JavaScript reads directly. The saved world stores only the seed and the changed blocks.
 
-## Testes
+## Tests
 
 ```sh
-blood test jogo
+blood test game
 ```
 
-## Limites
+## Limits
 
-- Só para um jogador, sem inimigos.
-- O mundo tem tamanho fixo, cercado de mar, e a água não corre.
-- Não há controles de toque nem som.
+- Single player only, no enemies.
+- The world has a fixed size, is surrounded by sea, and the water does not flow.
+- No touch controls or sound.
