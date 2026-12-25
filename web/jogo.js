@@ -95,6 +95,17 @@ const vagas = NOMES.slice(1).map((nome, i) => {
   return b;
 });
 
+/** Pinta a lateral do bloco num ícone. A textura começa de baixo, e a imagem, de cima. */
+function icone(texturas, tipo) {
+  const c = document.createElement('canvas');
+  c.width = c.height = LADO_TEXTURA;
+  const linha = LADO_TEXTURA * 4, inicio = tipo * 3 * LADO_TEXTURA * linha;
+  const imagem = new ImageData(LADO_TEXTURA, LADO_TEXTURA);
+  for (let y = 0; y < LADO_TEXTURA; y++) imagem.data.set(texturas.subarray(inicio + y * linha, inicio + (y + 1) * linha), (LADO_TEXTURA - 1 - y) * linha);
+  c.getContext('2d').putImageData(imagem, 0, 0);
+  return c;
+}
+
 function mostrarBarra() {
   const e = estado();
   vagas.forEach((b, i) => {
