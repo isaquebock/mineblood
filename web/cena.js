@@ -192,4 +192,13 @@ export class Cena {
     gl.bufferData(gl.ARRAY_BUFFER, dados, gl.DYNAMIC_DRAW);
     m.n = vertices / 4 * 6;
   }
+
+  ajustarTamanho() {
+    const { canvas, gl } = this;
+    const escala = Math.min(devicePixelRatio, 2);
+    const l = Math.round(canvas.clientWidth * escala), a = Math.round(canvas.clientHeight * escala);
+    if (canvas.width !== l || canvas.height !== a) { canvas.width = l; canvas.height = a; }
+    gl.viewport(0, 0, l, a);
+    return l / Math.max(a, 1);
+  }
 }
