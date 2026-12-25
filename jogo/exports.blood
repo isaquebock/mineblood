@@ -1,0 +1,6 @@
+/// As funções que o JavaScript chama. Uma fatia vira dois argumentos: ponteiro e tamanho.
+namespace voxel
+
+/// Quantos números o buffer do estado precisa ter.
+@export("jogo_tamanho")
+pub fn raiz() -> u32 { TAMANHO.to_u32() }
