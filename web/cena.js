@@ -17,6 +17,23 @@ vec3 ceuEm(vec3 d, float sol) {
   return mix(baixo, alto, smoothstep(-0.1, 0.7, d.y));
 }`;
 
+const LUZ_DO_BLOCO = `
+uniform mediump sampler2DArray texturas;
+vec3 pele(int tipo, int face, vec2 uv) {
+  int parte = face == 2 ? 1 : face == 3 ? 2 : 0;
+  return pow(texture(texturas, vec3(uv, float(tipo * 3 + parte))).rgb, vec3(2.2));
+}
+vec3 iluminar(vec3 base, int tipo, int face, float ceu, float quente, float sol) {
+  float dia = smoothstep(-0.15, 0.3, sol);
+  float lado = face == 2 ? 1.0 : face == 3 ? 0.5 : face < 2 ? 0.8 : 0.68;
+  vec3 ar = mix(vec3(0.12, 0.13, 0.27), vec3(1.25, 1.15, 1.05), dia);
+  vec3 luz = ar * ceu * lado + vec3(1.25, 0.72, 0.30) * quente * quente * 1.1;
+  vec3 c = base * luz;
+  if (tipo == 4) c += base * smoothstep(0.25, 0.6, base.r) * 0.6;
+  if (tipo == 8) c = max(c, base * smoothstep(0.3, 0.7, base.r) * 1.15);
+  return c;
+}`;
+
 const BLOCO_VS = `#version 300 es
 layout(location=0) in vec3 pos;
 layout(location=1) in vec4 dados; // face, tipo, canto, céu
