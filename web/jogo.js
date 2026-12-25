@@ -196,3 +196,16 @@ $('novo').addEventListener('click', () => {
   salvar();
   comecar();
 });
+
+addEventListener('keydown', (ev) => {
+  if (!jogando) return;
+  if (ev.code === 'Escape') return pausar();
+  if (ev.metaKey || ev.ctrlKey) return;
+  ev.preventDefault();
+  if (ev.repeat) return;
+  if (ev.code === 'KeyC') return fabricar();
+  const n = Number(ev.code.match(/^Digit([1-8])$/)?.[1]);
+  if (n) return escolher(n);
+  apertar(ev.code);
+});
+addEventListener('keyup', (ev) => teclas.delete(ev.code));
