@@ -66,3 +66,14 @@ function salvar() {
     avisar('Não deu para salvar o mundo neste navegador');
   }
 }
+
+function lerSalvo() {
+  try {
+    const s = JSON.parse(localStorage.getItem(CHAVE));
+    return Number.isInteger(s?.semente) && s.estado?.length === st.n && s.estado.every(Number.isFinite) ? s : null;
+  } catch {
+    return null;
+  }
+}
+
+// ── Mochila ────────────────────────────────────────────────────────────────────────────────
