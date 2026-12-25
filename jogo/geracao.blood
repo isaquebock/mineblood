@@ -1,43 +1,71 @@
-/// Gera a ilha flutuante: relevo, cavernas, cristais e árvores de coral.
+/// Gera o mundo: mar, praias, dunas, serras com neve, cavernas, cristais e árvores de coral.
 namespace voxel
 
-/// Quanto a ilha existe nesta coluna: positivo é terra, zero ou menos é céu.
-pub fn massa(semente: u32, x: i64, z: i64) -> f64 {
-    let dx: f64 = (x - LX / 2).to_f64() / 50.0
-    let dz: f64 = (z - LZ / 2).to_f64() / 50.0
-    let borda: f64 = ruido(semente + 1, x.to_f64() / 17.0, 0.0, z.to_f64() / 17.0) - 0.5
-    limitar(1.0 - dx * dx - dz * dz + borda * 0.7, -1.0, 1.0)
+/// A altura do chão nesta coluna. Perto da borda do mundo é sempre fundo de mar.
+pub fn altura(semente: u32, x: i64, z: i64) -> i64 {
+    let fx: f64 = x.to_f64()
+    let fz: f64 = z.to_f64()
+    let dx: f64 = (fx - 128.0) / 128.0
+    let dz: f64 = (fz - 128.0) / 128.0
+    let longe: f64 = dx * dx + dz * dz
+    let terra: f64 = limitar(1.7 - longe * 1.9, 0.0, 1.0)
+    let relevo: f64 = ruido(semente + 1, fx / 64.0, 0.0, fz / 64.0) * 0.6 + ruido(semente + 2, fx / 26.0, 0.0, fz / 26.0) * 0.3
+        + ruido(semente + 3, fx / 9.0, 0.0, fz / 9.0) * 0.1
+    let serra: f64 = limitar((ruido(semente + 4, fx / 70.0, 0.0, fz / 70.0) - 0.48) * 5.0, 0.0, 1.0)
+    let crista: f64 = 1.0 - (ruido(semente + 5, fx / 24.0, 0.0, fz / 24.0) * 2.0 - 1.0).abs()
+    // Um morro baixo no centro garante terra firme onde o jogador nasce.
+    let inicio: f64 = limitar(1.0 - longe * 20.0, 0.0, 1.0) * 6.0
+    limitar(5.0 + terra * (relevo * 34.0 + serra * crista * 30.0 + inicio), 3.0, 60.0).to_i64()
+}
+
+/// Se a coluna fica nas dunas, onde o chão é areia e nada cresce.
+priv fn dunas(semente: u32, x: i64, z: i64) -> bool {
+    ruido(semente + 6, x.to_f64() / 48.0, 0.0, z.to_f64() / 48.0) > 0.64
+}
+
+/// O bloco que cobre o chão.
+priv fn cobertura(semente: u32, x: i64, z: i64, alto: i64) -> u8 {
+    if alto <= MAR + 1 { return AREIA }
+    if alto > 43 + (acaso(semente + 7, x, 0, z) * 3.0).to_i64() { return NEVE }
+    if dunas(semente, x, z) { AREIA } else { MUSGO }
+}
+
+/// Túneis compridos, onde dois ruídos passam pelo meio ao mesmo tempo.
+priv fn caverna(semente: u32, x: i64, y: i64, z: i64) -> bool {
+    let fx: f64 = x.to_f64()
+    let fy: f64 = y.to_f64()
+    let fz: f64 = z.to_f64()
+    if (ruido(semente + 8, fx / 20.0, fy / 13.0, fz / 20.0) - 0.5).abs() > 0.07 { return false }
+    (ruido(semente + 9, fx / 20.0, fy / 13.0, fz / 20.0) - 0.5).abs() < 0.07
+}
+
+/// Abaixo do solo: basalto, com veios de cristal nas partes fundas.
+priv fn rocha(semente: u32, x: i64, y: i64, z: i64) -> u8 {
+    if y > 30 { return BASALTO }
+    if ruido(semente + 10, x.to_f64() / 3.0, y.to_f64() / 3.0, z.to_f64() / 3.0) > 0.8 { CRISTAL } else { BASALTO }
 }
 
 /// Preenche as colunas de `x0` até antes de `x1`.
 pub fn gerar_terreno(mut mundo: [u8], semente: u32, x0: i64, x1: i64) {
     for x in x0..x1 {
         for z in 0..LZ {
-            let m: f64 = massa(semente, x, z)
-            if m <= 0.0 { continue }
-            let fx: f64 = x.to_f64()
-            let fz: f64 = z.to_f64()
-            let morros: f64 = ruido(semente + 2, fx / 22.0, 0.0, fz / 22.0) * 13.0 + ruido(semente + 3, fx / 8.0, 0.0, fz / 8.0) * 3.0
-            let alto: i64 = (25.0 + m * 5.0 + morros * m.min(0.4) * 2.5).to_i64()
-            let baixo: i64 = (25.0 - m * 20.0 - ruido(semente + 4, fx / 5.0, 0.0, fz / 5.0) * 4.0 * m).to_i64()
-            for y in baixo..alto + 1 {
-                let tipo: u8 = if y == alto { MUSGO } else if y > alto - 4 { ARGILA } else { rocha(semente, x, y, z) }
-                por(mut mundo, x, y, z, tipo)
+            let alto: i64 = altura(semente, x, z)
+            let capa: u8 = cobertura(semente, x, z, alto)
+            let solo: u8 = if capa == AREIA { AREIA } else { ARGILA }
+            // Debaixo do mar as cavernas ficam longe do fundo, para a água não parar no ar.
+            let teto: i64 = if alto > MAR + 3 { alto } else { alto - 5 }
+            for y in 0..std.num.max(alto, MAR) + 1 {
+                if y > alto {
+                    por(mut mundo, x, y, z, AGUA)
+                } else if y == 0 || y > teto || !caverna(semente, x, y, z) {
+                    por(mut mundo, x, y, z, if y == alto { capa } else if y > alto - 4 { solo } else { rocha(semente, x, y, z) })
+                }
             }
         }
     }
 }
 
-/// Dentro da ilha: basalto, com veios de cristal e cavernas.
-priv fn rocha(semente: u32, x: i64, y: i64, z: i64) -> u8 {
-    let fx: f64 = x.to_f64()
-    let fy: f64 = y.to_f64()
-    let fz: f64 = z.to_f64()
-    if ruido(semente + 5, fx / 10.0, fy / 6.0, fz / 10.0) > 0.7 { return AR }
-    if ruido(semente + 6, fx / 3.0, fy / 3.0, fz / 3.0) > 0.8 { CRISTAL } else { BASALTO }
-}
-
-/// Planta árvores de coral no musgo, longe da borda e de onde o jogador nasce.
+/// Planta árvores de coral no musgo, em bosques e clareiras, longe de onde o jogador nasce.
 pub fn plantar(mut mundo: [u8], semente: u32) {
     for x in 5..LX - 5 {
         for z in 5..LZ - 5 {
