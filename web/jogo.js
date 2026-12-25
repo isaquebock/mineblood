@@ -144,6 +144,17 @@ const blocoEm = (x, y, z) => (y < 0 || y >= 64 || x < 0 || x >= LADO || z < 0 ||
   : memoria(Uint8Array, mundo)[Math.floor(x) + Math.floor(z) * LADO + Math.floor(y) * LADO * LADO]);
 const solido = (x, y, z) => { const t = blocoEm(x, y, z); return t !== 0 && t !== AGUA; };
 
+/** Quanto o ponto vê do céu e das lanternas, para iluminar o que se mexe. */
+function luzEm(x, y, z) {
+  let ceu = 1;
+  for (let a = y; a < 64 && ceu > 0.25; a++) if (solido(x, a, z)) ceu -= 0.15;
+  let quente = 0;
+  for (let dy = -4; dy <= 4; dy++) for (let dz = -4; dz <= 4; dz++) for (let dx = -4; dx <= 4; dx++) {
+    if (blocoEm(x + dx, y + dy, z + dz) === LANTERNA) quente = Math.max(quente, 1 - Math.hypot(dx, dy, dz) / 8);
+  }
+  return { ceu: Math.max(ceu, 0.25), quente };
+}
+
 const apertada = (tecla) => teclas.has(tecla) || toques.has(tecla);
 const eixo = (menos, mais) => apertada(mais) - apertada(menos);
 
