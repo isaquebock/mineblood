@@ -20,3 +20,15 @@ priv fn achar_lanternas(mundo: [u8], x0: i64, z0: i64) -> Vec<Celula> {
     }
     achadas
 }
+
+/// Luz de 0 a 1 que a lanterna mais próxima joga num ponto.
+priv fn luz_de_lanterna(lanternas: [Celula], x: f64, y: f64, z: f64) -> f64 {
+    let melhor: f64 = 0.0
+    for l in lanternas {
+        let dx: f64 = l.x.to_f64() + 0.5 - x
+        let dy: f64 = l.y.to_f64() + 0.5 - y
+        let dz: f64 = l.z.to_f64() + 0.5 - z
+        melhor = melhor.max(1.0 - (dx * dx + dy * dy + dz * dz).sqrt() / ALCANCE_DA_LUZ.to_f64())
+    }
+    melhor
+}
