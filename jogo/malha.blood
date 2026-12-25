@@ -63,3 +63,9 @@ priv fn sombra_de_canto(mundo: [u8], fora: [i64; 3], u: u64, v: u64, du: i64, dv
     if solido(mundo, c) { luz -= 1.0 }
     luz
 }
+
+/// O canto `k` da face, em volta dela.
+priv fn canto(k: u64, positiva: bool) -> (i64, i64) {
+    let q: u64 = if positiva { k } else { 3 - k }
+    (if q == 1 || q == 2 { 1 } else { 0 }, if q >= 2 { 1 } else { 0 })
+}
