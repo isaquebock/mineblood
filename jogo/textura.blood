@@ -133,3 +133,9 @@ priv fn areia(u: f64, v: f64) -> [f64; 3] {
     let onda: f64 = ((v * 5.0 + mancha(36, u, v, 3, 3) * 1.6) * 6.283185).sin()
     clarear([236.0, 204.0, 158.0], 0.94 + onda * 0.045 + (mancha(37, u, v, 32, 32) - 0.5) * 0.14)
 }
+
+/// Água com reflexos em rede.
+priv fn agua(u: f64, v: f64) -> [f64; 3] {
+    let (_, borda, _) = pedrinhas(38, u, v, 4, 4)
+    misturar([126.0, 206.0, 214.0], [38.0, 116.0, 150.0], borda * 4.0 + 0.25)
+}
