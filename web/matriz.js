@@ -15,3 +15,9 @@ export function visao([x, y, z], { direita: d, cima: c, tras: t }) {
   const p = (v) => -(v[0] * x + v[1] * y + v[2] * z);
   return [d[0], c[0], t[0], 0, d[1], c[1], t[1], 0, d[2], c[2], t[2], 0, p(d), p(c), p(t), 1];
 }
+
+export function vezes(a, b) {
+  const r = new Float32Array(16);
+  for (let c = 0; c < 4; c++) for (let l = 0; l < 4; l++) for (let k = 0; k < 4; k++) r[c * 4 + l] += a[k * 4 + l] * b[c * 4 + k];
+  return r;
+}
