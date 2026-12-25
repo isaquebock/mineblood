@@ -327,6 +327,14 @@ export class Cena {
     if (mira) this.marcar(camera, mira, progresso);
   }
 
+  desenharMalhas(malhas) {
+    const { gl } = this;
+    for (const m of malhas) {
+      gl.bindVertexArray(m.vao);
+      gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_INT, 0);
+    }
+  }
+
   marcar(camera, mira, progresso) {
     const { gl, linha } = this;
     gl.useProgram(linha.p);
