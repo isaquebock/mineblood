@@ -70,3 +70,9 @@ O mundo e o estado do jogador são vetores na memória do WebAssembly, que o Jav
 ```sh
 blood test jogo
 ```
+
+## Limites
+
+- Só para um jogador, sem inimigos nem água.
+- A ilha tem tamanho fixo.
+- Não há controles de toque nem som.
