@@ -190,3 +190,9 @@ function pausar() {
 }
 
 $('jogar').addEventListener('click', comecar);
+$('novo').addEventListener('click', () => {
+  if (!confirm('Criar outro mundo apaga este. Continuar?')) return;
+  criarMundo(null);
+  salvar();
+  comecar();
+});
