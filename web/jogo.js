@@ -9,7 +9,7 @@ const OLHOS = 1.55, LANTERNA = 8, AGUA = 10, LADO_TEXTURA = 64;
 const MAIOR_MALHA = 49152 * 4 * 8; // tabuleiro de xadrez: o pior pedaço possível
 const NOMES = ['', 'Musgo', 'Argila', 'Basalto', 'Cristal', 'Tronco', 'Coral', 'Tijolo', 'Lanterna', 'Areia', 'Água', 'Neve', 'Tábua'];
 const NA_BARRA = [1, 2, 3, 9, 11, 5, 6, 4, 12, 7, 8]; // a ordem das vagas; água não se carrega
-const RECEITAS = { 7: '1 argila e 1 basalto', 8: '1 cristal e 1 tronco' };
+const RECEITAS = { 7: '1 argila e 1 basalto', 8: '1 cristal e 1 tronco', 12: '1 tronco' };
 const CHAVE = 'voxel-in-blood.mundo';
 
 const $ = (id) => document.getElementById(id);
