@@ -46,3 +46,15 @@ function malharPerto(i, tipo) {
   const [x0, x1] = faixa(x), [z0, z1] = faixa(z);
   for (let pz = z0; pz <= z1; pz++) for (let px = x0; px <= x1; px++) malhar(px, pz);
 }
+
+function criarMundo(salvo) {
+  semente = salvo?.semente ?? crypto.getRandomValues(new Uint32Array(1))[0] >>> 8;
+  mudancas = salvo?.mudancas ?? {};
+  blood.jogo_gerar(mundo.p, mundo.n, semente);
+  const blocos = memoria(Uint8Array, mundo);
+  for (const [i, tipo] of Object.entries(mudancas)) blocos[i] = tipo;
+  blood.jogo_novo_jogador(st.p, st.n, mundo.p, mundo.n);
+  if (salvo) estado().set(salvo.estado);
+  malharTudo();
+  mostrarBarra();
+}
