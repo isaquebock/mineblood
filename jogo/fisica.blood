@@ -48,3 +48,30 @@ priv fn andar_eixo(mut st: [f64], mundo: [u8], eixo: u64, distancia: f64) -> boo
     }
     false
 }
+
+/// Aplica a direção pedida, a gravidade e o pulo durante `dt` segundos.
+pub fn mover(mut st: [f64], mundo: [u8], frente: f64, lado: f64, pular: bool, correr: bool, dt: f64) {
+    let sen: f64 = st[GIRO].sin()
+    let cos: f64 = st[GIRO].cos()
+    let dx: f64 = lado * cos - frente * sen
+    let dz: f64 = -lado * sen - frente * cos
+    let tamanho: f64 = (dx * dx + dz * dz).sqrt().max(1.0)
+    let rapidez: f64 = (if correr { 7.5 } else { 4.6 }) / tamanho
+    // No ar o jogador muda de direção mais devagar.
+    let adesao: f64 = limitar(dt * (if st[NO_CHAO] == 1.0 { 14.0 } else { 4.0 }), 0.0, 1.0)
+    st[VX] += (dx * rapidez - st[VX]) * adesao
+    st[VZ] += (dz * rapidez - st[VZ]) * adesao
+    if pular && st[NO_CHAO] == 1.0 { st[VY] = PULO }
+    st[VY] = limitar(st[VY] - GRAVIDADE * dt, -40.0, 40.0)
+
+    let vx: f64 = st[VX] * dt
+    let vy: f64 = st[VY] * dt
+    let vz: f64 = st[VZ] * dt
+    if andar_eixo(mut st, mundo, X, vx) { st[VX] = 0.0 }
+    if andar_eixo(mut st, mundo, Z, vz) { st[VZ] = 0.0 }
+    st[NO_CHAO] = 0.0
+    if andar_eixo(mut st, mundo, Y, vy) {
+        if vy < 0.0 { st[NO_CHAO] = 1.0 }
+        st[VY] = 0.0
+    }
+}
