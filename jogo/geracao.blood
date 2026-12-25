@@ -69,10 +69,11 @@ pub fn gerar_terreno(mut mundo: [u8], semente: u32, x0: i64, x1: i64) {
 pub fn plantar(mut mundo: [u8], semente: u32) {
     for x in 5..LX - 5 {
         for z in 5..LZ - 5 {
+            let bosque: f64 = limitar(ruido(semente + 11, x.to_f64() / 30.0, 0.0, z.to_f64() / 30.0) - 0.3, 0.0, 1.0)
             let perto_do_inicio: bool = (x - LX / 2).abs() < 5 && (z - LZ / 2).abs() < 5
-            if perto_do_inicio || acaso(semente + 7, x, 0, z) > 0.012 { continue }
+            if perto_do_inicio || acaso(semente + 12, x, 0, z) > bosque * 0.045 { continue }
             let y: i64 = topo(mundo, x, z)
-            if bloco(mundo, x, y, z) == MUSGO { arvore(mut mundo, x, y + 1, z, 4 + (acaso(semente + 8, x, 0, z) * 4.0).to_i64()) }
+            if bloco(mundo, x, y, z) == MUSGO { arvore(mut mundo, x, y + 1, z, 4 + (acaso(semente + 13, x, 0, z) * 4.0).to_i64()) }
         }
     }
 }
