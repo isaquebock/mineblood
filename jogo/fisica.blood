@@ -25,3 +25,26 @@ pub fn colide(mundo: [u8], x: f64, y: f64, z: f64) -> bool {
 priv fn colide_em(st: [f64], mundo: [u8], eixo: u64, valor: f64) -> bool {
     colide(mundo, if eixo == X { valor } else { st[X] }, if eixo == Y { valor } else { st[Y] }, if eixo == Z { valor } else { st[Z] })
 }
+
+/// Anda `distancia` num eixo e para encostado no primeiro bloco. Diz se bateu.
+///
+/// Vai em pedaços menores que um bloco, para nunca atravessar uma parede.
+priv fn andar_eixo(mut st: [f64], mundo: [u8], eixo: u64, distancia: f64) -> bool {
+    let pedacos: f64 = (distancia.abs() / 0.4).floor() + 1.0
+    let pedaco: f64 = distancia / pedacos
+    for _ in 0..pedacos.to_u64() {
+        let livre: f64 = st[eixo]
+        if !colide_em(st, mundo, eixo, livre + pedaco) {
+            st[eixo] = livre + pedaco
+            continue
+        }
+        let parte: f64 = pedaco
+        for _ in 0..10 {
+            parte *= 0.5
+            if !colide_em(st, mundo, eixo, livre + parte) { livre += parte }
+        }
+        st[eixo] = livre
+        return true
+    }
+    false
+}
