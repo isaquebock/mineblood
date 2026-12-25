@@ -98,3 +98,12 @@ test "minerar leva o bloco para a mochila" {
     assert st[MOCHILA + ARGILA.to_u64()] == 1.0
     assert mudou == (indice(64, 10, 64) + 1).to_f64()
 }
+
+test "soltar o botão perde o progresso" {
+    let mundo: Vec<u8> = piso()
+    let st: Vec<f64> = jogador(mundo)
+    st[INCLINACAO] = -1.5
+    andar(mut st, mut mundo, 0.2, 0.0, MINERAR)
+    andar(mut st, mut mundo, 0.03, 0.0, 0)
+    assert st[PROGRESSO] == 0.0
+}
