@@ -158,4 +158,16 @@ export class Cena {
     gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
     gl.bindVertexArray(null);
   }
+
+  /** Garante índices para `n` quadrados; todas as malhas usam o mesmo buffer. */
+  garantirIndices(n) {
+    if (n <= this.quadrados) return;
+    const { gl } = this;
+    this.quadrados = Math.max(n, this.quadrados * 2, 4096);
+    const dados = new Uint32Array(this.quadrados * 6);
+    for (let i = 0; i < this.quadrados; i++) dados.set([0, 1, 2, 0, 2, 3].map((k) => i * 4 + k), i * 6);
+    gl.bindVertexArray(null);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.indices);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, dados, gl.STATIC_DRAW);
+  }
 }
