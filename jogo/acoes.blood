@@ -57,23 +57,24 @@ pub fn construir(mut st: [f64], mut mundo: [u8]) {
     mudar(mut st, mut mundo, c, tipo, tipo)
 }
 
-priv fn trocar(mut st: [f64], a: u8, na: f64, b: u8, nb: f64, feito: u8) -> bool {
+priv fn trocar(mut st: [f64], a: u8, na: f64, b: u8, nb: f64, feito: u8, quantos: f64) -> bool {
     let ia: u64 = MOCHILA + a.to_u64()
     let ib: u64 = MOCHILA + b.to_u64()
     if st[ia] < na || st[ib] < nb { return false }
     st[ia] -= na
     st[ib] -= nb
-    st[MOCHILA + feito.to_u64()] += 2.0
+    st[MOCHILA + feito.to_u64()] += quantos
     true
 }
 
-/// Fabrica dois do item escolhido, se ele tem receita e há material. Diz se deu certo.
+/// Fabrica o item escolhido, se ele tem receita e há material. Diz se deu certo.
 ///
-/// Tijolo: 1 argila e 1 basalto. Lanterna: 1 cristal e 1 tronco.
+/// Tijolo: 1 argila e 1 basalto. Lanterna: 1 cristal e 1 tronco. Tábua: 1 tronco.
 pub fn fabricar(mut st: [f64]) -> bool {
     match st[ESCOLHIDO].to_u8() {
-        7 => trocar(mut st, ARGILA, 1.0, BASALTO, 1.0, TIJOLO),
-        8 => trocar(mut st, CRISTAL, 1.0, TRONCO, 1.0, LANTERNA),
+        7 => trocar(mut st, ARGILA, 1.0, BASALTO, 1.0, TIJOLO, 2.0),
+        8 => trocar(mut st, CRISTAL, 1.0, TRONCO, 1.0, LANTERNA, 2.0),
+        12 => trocar(mut st, TRONCO, 1.0, TRONCO, 0.0, TABUA, 4.0),
         _ => false,
     }
 }
