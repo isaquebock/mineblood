@@ -139,3 +139,10 @@ priv fn agua(u: f64, v: f64) -> [f64; 3] {
     let (_, borda, _) = pedrinhas(38, u, v, 4, 4)
     misturar([126.0, 206.0, 214.0], [38.0, 116.0, 150.0], borda * 4.0 + 0.25)
 }
+
+/// Neve com montinhos e brilhos.
+priv fn neve(u: f64, v: f64) -> [f64; 3] {
+    let (_, _, qual) = pedrinhas(39, u, v, 18, 18)
+    if qual > 0.96 { return [255.0, 255.0, 255.0] }
+    misturar([206.0, 214.0, 238.0], [248.0, 246.0, 252.0], mancha(40, u, v, 5, 5) * 0.8 + mancha(41, u, v, 14, 14) * 0.3)
+}
