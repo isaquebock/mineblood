@@ -7,3 +7,13 @@ canvas { position: fixed; inset: 0; width: 100%; height: 100%; }
   position: fixed; top: 50%; left: 50%; width: 10px; height: 10px; margin: -5px;
   border: 2px solid #fff; border-radius: 50%; box-shadow: 0 0 0 1px #0008;
 }
+
+#barra { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; }
+.vaga {
+  position: relative; width: 56px; height: 60px; padding: 6px 0 0; border: 2px solid transparent; border-radius: 10px;
+  background: #1c0d16cc; color: inherit; font: 600 13px/1 system-ui, sans-serif; font-variant-numeric: tabular-nums; cursor: pointer;
+}
+.vaga i { display: block; width: 24px; height: 24px; margin: 0 auto 6px; border-radius: 5px; background: var(--cor); box-shadow: inset -5px -5px 0 #0003, inset 4px 4px 0 #fff3; }
+.vaga.vazia { color: #fdeee499; }
+.vaga.vazia i { opacity: .4; }
+.vaga[aria-pressed=true] { border-color: #ffb638; }
