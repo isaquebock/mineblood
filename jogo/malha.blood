@@ -44,3 +44,22 @@ priv fn luz_do_ceu(mundo: [u8], c: [i64; 3]) -> f64 {
     }
     luz
 }
+
+/// Escurece o canto de uma face cercada de blocos: 0 é o mais escuro, 3 o mais claro.
+priv fn sombra_de_canto(mundo: [u8], fora: [i64; 3], u: u64, v: u64, du: i64, dv: i64) -> f64 {
+    let a: [i64; 3] = fora
+    let b: [i64; 3] = fora
+    let c: [i64; 3] = fora
+    a[u] += du
+    b[v] += dv
+    c[u] += du
+    c[v] += dv
+    let sa: bool = solido(mundo, a)
+    let sb: bool = solido(mundo, b)
+    if sa && sb { return 0.0 }
+    let luz: f64 = 3.0
+    if sa { luz -= 1.0 }
+    if sb { luz -= 1.0 }
+    if solido(mundo, c) { luz -= 1.0 }
+    luz
+}
