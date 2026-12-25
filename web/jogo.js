@@ -165,6 +165,19 @@ function soltarEstilhacos([x, y, z], tipo, quantos) {
   }
 }
 
+function moverEstilhacos(dt) {
+  for (const e of estilhacos) {
+    e.resta -= dt;
+    e.v[1] -= 16 * dt;
+    const [x, y, z] = e.centro.map((c, i) => c + e.v[i] * dt);
+    if (solido(x, y, z)) e.v = [0, 0, 0];
+    else { e.centro = [x, y, z]; e.angulo += dt * 6; }
+  }
+  estilhacos = estilhacos.filter((e) => e.resta > 0);
+}
+
+// ── Laço principal ─────────────────────────────────────────────────────────────────────────
+
 const apertada = (tecla) => teclas.has(tecla) || toques.has(tecla);
 const eixo = (menos, mais) => apertada(mais) - apertada(menos);
 
