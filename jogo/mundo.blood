@@ -19,3 +19,7 @@ pub const TIPOS: u64 = 9
 
 @derive(Copy, Eq, Show)
 pub struct Celula { x: i64, y: i64, z: i64 }
+
+pub fn dentro(x: i64, y: i64, z: i64) -> bool {
+    x >= 0 && x < LX && y >= 0 && y < LY && z >= 0 && z < LZ
+}
