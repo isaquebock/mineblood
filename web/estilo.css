@@ -39,3 +39,5 @@ dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 10
 dl div { display: flex; gap: 8px; }
 dt { font-weight: 600; white-space: nowrap; }
 dd { margin: 0; }
+
+@media (max-width: 520px) { .vaga { width: 40px; } #barra { gap: 3px; } }
