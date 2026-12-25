@@ -9,6 +9,25 @@ pub fn massa(semente: u32, x: i64, z: i64) -> f64 {
     limitar(1.0 - dx * dx - dz * dz + borda * 0.7, -1.0, 1.0)
 }
 
+/// Preenche as colunas de `x0` até antes de `x1`.
+pub fn gerar_terreno(mut mundo: [u8], semente: u32, x0: i64, x1: i64) {
+    for x in x0..x1 {
+        for z in 0..LZ {
+            let m: f64 = massa(semente, x, z)
+            if m <= 0.0 { continue }
+            let fx: f64 = x.to_f64()
+            let fz: f64 = z.to_f64()
+            let morros: f64 = ruido(semente + 2, fx / 22.0, 0.0, fz / 22.0) * 13.0 + ruido(semente + 3, fx / 8.0, 0.0, fz / 8.0) * 3.0
+            let alto: i64 = (25.0 + m * 5.0 + morros * m.min(0.4) * 2.5).to_i64()
+            let baixo: i64 = (25.0 - m * 20.0 - ruido(semente + 4, fx / 5.0, 0.0, fz / 5.0) * 4.0 * m).to_i64()
+            for y in baixo..alto + 1 {
+                let tipo: u8 = if y == alto { MUSGO } else if y > alto - 4 { ARGILA } else { rocha(semente, x, y, z) }
+                por(mut mundo, x, y, z, tipo)
+            }
+        }
+    }
+}
+
 /// Dentro da ilha: basalto, com veios de cristal e cavernas.
 priv fn rocha(semente: u32, x: i64, y: i64, z: i64) -> u8 {
     let fx: f64 = x.to_f64()
