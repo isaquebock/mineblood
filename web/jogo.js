@@ -176,3 +176,15 @@ function comecar() {
   // Sem a captura do mouse, dá para jogar arrastando ou com as setas.
   canvas.requestPointerLock?.()?.catch?.(() => avisar('Arraste o mouse ou use as setas para olhar'));
 }
+
+function pausar() {
+  if (!jogando) return;
+  jogando = false;
+  teclas.clear();
+  toques.clear();
+  salvar();
+  document.exitPointerLock?.();
+  $('jogar').textContent = 'Continuar';
+  $('novo').hidden = false;
+  $('menu').hidden = false;
+}
