@@ -31,3 +31,20 @@ pub fn minerar(mut st: [f64], mut mundo: [u8], dt: f64) {
     st[MOCHILA + tipo.to_u64()] += 1.0
     mudar(mut st, mut mundo, c, AR, tipo)
 }
+
+/// Põe o bloco escolhido na vaga mirada, se o jogador tem um e não está no lugar.
+pub fn construir(mut st: [f64], mut mundo: [u8]) {
+    let tipo: u8 = st[ESCOLHIDO].to_u8()
+    let guardado: u64 = MOCHILA + tipo.to_u64()
+    if st[MIRA] == 0.0 || st[RECARGA] > 0.0 || st[guardado] < 1.0 { return }
+    let c: Celula = celula_em(st, VAGA)
+    if !dentro(c.x, c.y, c.z) || bloco(mundo, c.x, c.y, c.z) != AR { return }
+    por(mut mundo, c.x, c.y, c.z, tipo)
+    if colide(mundo, st[X], st[Y], st[Z]) {
+        por(mut mundo, c.x, c.y, c.z, AR)
+        return
+    }
+    st[guardado] -= 1.0
+    st[RECARGA] = 0.22
+    mudar(mut st, mut mundo, c, tipo, tipo)
+}
