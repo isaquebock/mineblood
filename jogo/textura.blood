@@ -8,4 +8,17 @@ pub const PARTES: u64 = 3
 const TOPO: u64 = 1
 const BASE: u64 = 2
 
+/// Ruído de 0 a 1 que se repete a cada textura, para os blocos emendarem. `n` é o número de manchas.
+priv fn mancha(semente: u32, u: f64, v: f64, nu: i64, nv: i64) -> f64 {
+    let x: f64 = u * nu.to_f64()
+    let y: f64 = v * nv.to_f64()
+    let ix: i64 = x.floor().to_i64()
+    let iy: i64 = y.floor().to_i64()
+    let tx: f64 = suave(x - x.floor())
+    let ty: f64 = suave(y - y.floor())
+    let a: f64 = entre(acaso(semente, volta(ix, nu), volta(iy, nv), 0), acaso(semente, volta(ix + 1, nu), volta(iy, nv), 0), tx)
+    let b: f64 = entre(acaso(semente, volta(ix, nu), volta(iy + 1, nv), 0), acaso(semente, volta(ix + 1, nu), volta(iy + 1, nv), 0), tx)
+    entre(a, b, ty)
+}
+
 priv fn volta(i: i64, n: i64) -> i64 { (i + n * 4) % n }
