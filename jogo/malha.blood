@@ -5,3 +5,5 @@ pub const PEDACO: i64 = 16
 /// Números por vértice: x, y, z, face, tipo, canto, céu, lanterna.
 pub const POR_VERTICE: u64 = 8
 const ALCANCE_DA_LUZ: i64 = 8
+
+priv fn solido(mundo: [u8], c: [i64; 3]) -> bool { bloco(mundo, c[0], c[1], c[2]) != AR }
