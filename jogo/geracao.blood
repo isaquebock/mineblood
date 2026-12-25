@@ -37,6 +37,18 @@ priv fn rocha(semente: u32, x: i64, y: i64, z: i64) -> u8 {
     if ruido(semente + 6, fx / 3.0, fy / 3.0, fz / 3.0) > 0.8 { CRISTAL } else { BASALTO }
 }
 
+/// Planta árvores de coral no musgo, longe da borda e de onde o jogador nasce.
+pub fn plantar(mut mundo: [u8], semente: u32) {
+    for x in 5..LX - 5 {
+        for z in 5..LZ - 5 {
+            let perto_do_inicio: bool = (x - LX / 2).abs() < 5 && (z - LZ / 2).abs() < 5
+            if perto_do_inicio || acaso(semente + 7, x, 0, z) > 0.012 { continue }
+            let y: i64 = topo(mundo, x, z)
+            if bloco(mundo, x, y, z) == MUSGO { arvore(mut mundo, x, y + 1, z, 4 + (acaso(semente + 8, x, 0, z) * 4.0).to_i64()) }
+        }
+    }
+}
+
 /// Um tronco com dois discos de coral, como um guarda-sol.
 pub fn arvore(mut mundo: [u8], x: i64, y: i64, z: i64, altura: i64) {
     disco_de_coral(mut mundo, x, y + altura / 2, z, 1)
