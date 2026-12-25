@@ -140,6 +140,10 @@ function fabricar() {
 
 // ── Efeitos ────────────────────────────────────────────────────────────────────────────────
 
+const blocoEm = (x, y, z) => (y < 0 || y >= 64 || x < 0 || x >= LADO || z < 0 || z >= LADO ? 0
+  : memoria(Uint8Array, mundo)[Math.floor(x) + Math.floor(z) * LADO + Math.floor(y) * LADO * LADO]);
+const solido = (x, y, z) => { const t = blocoEm(x, y, z); return t !== 0 && t !== AGUA; };
+
 const apertada = (tecla) => teclas.has(tecla) || toques.has(tecla);
 const eixo = (menos, mais) => apertada(mais) - apertada(menos);
 
