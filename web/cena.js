@@ -260,13 +260,13 @@ export class Cena {
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, dados, gl.STATIC_DRAW);
   }
 
-  /** Troca a malha de um pedaço do mundo. `dados` é copiado para a placa de vídeo. */
-  trocarMalha(chave, dados, vertices) {
+  /** Troca a malha de um pedaço, com centro em (x, z). `dados` é copiado para a placa de vídeo. */
+  trocarMalha(chave, dados, vertices, centro, agua = false) {
     const { gl } = this;
     this.garantirIndices(vertices / 4);
     let m = this.malhas.get(chave);
     if (!m) {
-      m = { vao: gl.createVertexArray(), vbo: gl.createBuffer() };
+      m = { vao: gl.createVertexArray(), vbo: gl.createBuffer(), centro, agua };
       this.malhas.set(chave, m);
       gl.bindVertexArray(m.vao);
       gl.bindBuffer(gl.ARRAY_BUFFER, m.vbo);
