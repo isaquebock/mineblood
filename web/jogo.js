@@ -18,3 +18,6 @@ const toques = new Set(); // o que foi apertado desde o último passo, mesmo que
 let blood, cena, st, mundo, malha;
 let semente = 0, mudancas = {};
 let jogando = false, antes = 0, salvoEm = 0;
+
+const memoria = (Tipo, b) => new Tipo(blood.memory.buffer, b.p, b.n);
+const estado = () => memoria(Float64Array, st);
