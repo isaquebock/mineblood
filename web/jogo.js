@@ -220,3 +220,8 @@ addEventListener('mousemove', (ev) => {
 addEventListener('wheel', (ev) => {
   if (jogando && ev.deltaY) escolher((estado()[ESCOLHIDO] - 1 + Math.sign(ev.deltaY) + 8) % 8 + 1);
 }, { passive: true });
+document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement) pausar(); });
+addEventListener('blur', pausar);
+addEventListener('pagehide', () => { if (jogando) salvar(); });
+
+// ── Início ─────────────────────────────────────────────────────────────────────────────────
