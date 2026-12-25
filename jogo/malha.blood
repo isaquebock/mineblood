@@ -64,6 +64,34 @@ priv fn sombra_de_canto(mundo: [u8], fora: [i64; 3], u: u64, v: u64, du: i64, dv
     luz
 }
 
+/// Escreve a malha do pedaço (`px`, `pz`) em `saida` e devolve quantos vértices ela tem.
+///
+/// Cada face são quatro vértices seguidos, no sentido anti-horário visto de fora.
+pub fn malhar(mundo: [u8], px: i64, pz: i64, mut saida: [f32]) -> u32 {
+    let x0: i64 = px * PEDACO
+    let z0: i64 = pz * PEDACO
+    let lanternas: Vec<Celula> = achar_lanternas(mundo, x0, z0)
+    let n: u64 = 0
+    for y in 0..LY {
+        for z in z0..z0 + PEDACO {
+            for x in x0..x0 + PEDACO {
+                let tipo: u8 = bloco(mundo, x, y, z)
+                if tipo == AR { continue }
+                for face in 0..6 {
+                    let cel: [i64; 3] = [x, y, z]
+                    let fora: [i64; 3] = cel
+                    fora[face / 2] += if face % 2 == 0 { 1 } else { -1 }
+                    if !solido(mundo, fora) {
+                        por_face(mundo, lanternas, cel, fora, face, tipo, n, mut saida)
+                        n += 4
+                    }
+                }
+            }
+        }
+    }
+    n.to_u32()
+}
+
 /// `face / 2` é o eixo (x, y, z); face par olha para o lado positivo.
 priv fn por_face(mundo: [u8], lanternas: [Celula], cel: [i64; 3], fora: [i64; 3], face: u64, tipo: u8, n: u64, mut saida: [f32]) {
     let eixo: u64 = face / 2
