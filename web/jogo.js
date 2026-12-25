@@ -217,3 +217,6 @@ addEventListener('mousemove', (ev) => {
   const preso = document.pointerLockElement === canvas;
   if (jogando && (preso || ev.buttons)) olhar(ev.movementX * 0.0024, ev.movementY * 0.0024);
 });
+addEventListener('wheel', (ev) => {
+  if (jogando && ev.deltaY) escolher((estado()[ESCOLHIDO] - 1 + Math.sign(ev.deltaY) + 8) % 8 + 1);
+}, { passive: true });
