@@ -174,6 +174,13 @@ function girar(y, x) {
   return [cy, sx * sy, -cx * sy, 0, cx, sx, sy, -sx * cy, cx * cy];
 }
 
+/** Se um pedaço pode aparecer: antes da névoa fechar e não inteiro atrás da câmera. */
+function aVista([x, z], olho, tras, inclinacao) {
+  const dx = x - olho[0], dz = z - olho[2];
+  if (Math.hypot(dx, dz) > NEVOA[1] + PEDACO) return false;
+  return Math.abs(inclinacao) > 0.6 || dx * tras[0] + dz * tras[2] < PEDACO;
+}
+
 export class Cena {
   constructor(canvas) {
     this.canvas = canvas;
