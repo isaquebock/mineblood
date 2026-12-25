@@ -8,3 +8,12 @@ pub fn massa(semente: u32, x: i64, z: i64) -> f64 {
     let borda: f64 = ruido(semente + 1, x.to_f64() / 17.0, 0.0, z.to_f64() / 17.0) - 0.5
     limitar(1.0 - dx * dx - dz * dz + borda * 0.7, -1.0, 1.0)
 }
+
+/// Dentro da ilha: basalto, com veios de cristal e cavernas.
+priv fn rocha(semente: u32, x: i64, y: i64, z: i64) -> u8 {
+    let fx: f64 = x.to_f64()
+    let fy: f64 = y.to_f64()
+    let fz: f64 = z.to_f64()
+    if ruido(semente + 5, fx / 10.0, fy / 6.0, fz / 10.0) > 0.7 { return AR }
+    if ruido(semente + 6, fx / 3.0, fy / 3.0, fz / 3.0) > 0.8 { CRISTAL } else { BASALTO }
+}
