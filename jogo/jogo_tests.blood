@@ -142,3 +142,14 @@ test "fabricar exige os materiais e entrega dois" {
     assert fabricar(mut st)
     assert st[MOCHILA + LANTERNA.to_u64()] == 2.0 && st[MOCHILA + CRISTAL.to_u64()] == 0.0
 }
+
+priv fn malha_de(mundo: [u8], mut saida: Vec<f32>) -> u32 { malhar(mundo, 0, 0, mut saida) }
+
+test "um bloco solto tem seis faces, e dois juntos têm dez" {
+    let mundo: Vec<u8> = Vec.filled(CELULAS, AR)
+    let saida: Vec<f32> = Vec.filled(4096, 0.0)
+    por(mut mundo, 5, 5, 5, ARGILA)
+    assert malha_de(mundo, mut saida) == 24
+    por(mut mundo, 6, 5, 5, ARGILA)
+    assert malha_de(mundo, mut saida) == 40
+}
