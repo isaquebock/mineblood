@@ -221,8 +221,12 @@ function quadro(agora) {
     if (agora - salvoEm > 5000) { salvoEm = agora; salvar(); }
   }
   const e = estado();
+  const olho = [e[X], e[Y] + OLHOS, e[Z]];
+  const tipo = e[ESCOLHIDO];
   cena.desenhar({
-    olho: [e[X], e[Y] + OLHOS, e[Z]], giro: e[GIRO], inclinacao: e[INCLINACAO], hora: e[HORA], tempo: agora / 1000,
+    olho, estilhacos, submerso: blocoEm(...olho) === AGUA ? 1 : 0,
+    mao: jogando && e[MOCHILA + tipo] ? { tipo, golpe, ...luzEm(...olho) } : null,
+    giro: e[GIRO], inclinacao: e[INCLINACAO], hora: e[HORA], tempo: agora / 1000,
     mira: jogando && e[MIRA] ? e.slice(MIRA + 1, MIRA + 4) : null, progresso: e[PROGRESSO],
   });
   requestAnimationFrame(quadro);
