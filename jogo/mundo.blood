@@ -15,7 +15,14 @@ pub const TRONCO: u8 = 5
 pub const CORAL: u8 = 6
 pub const TIJOLO: u8 = 7
 pub const LANTERNA: u8 = 8
-pub const TIPOS: u64 = 9
+pub const AREIA: u8 = 9
+pub const AGUA: u8 = 10
+pub const NEVE: u8 = 11
+pub const TABUA: u8 = 12
+pub const TIPOS: u64 = 13
+
+/// A altura do bloco de água mais alto.
+pub const MAR: i64 = 20
 
 @derive(Copy, Eq, Show)
 pub struct Celula { x: i64, y: i64, z: i64 }
