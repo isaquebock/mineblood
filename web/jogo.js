@@ -168,3 +168,11 @@ function apertar(tecla) {
   teclas.add(tecla);
   toques.add(tecla);
 }
+
+function comecar() {
+  jogando = true;
+  $('menu').hidden = true;
+  document.activeElement?.blur();
+  // Sem a captura do mouse, dá para jogar arrastando ou com as setas.
+  canvas.requestPointerLock?.()?.catch?.(() => avisar('Arraste o mouse ou use as setas para olhar'));
+}
