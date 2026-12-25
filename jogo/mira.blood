@@ -13,6 +13,45 @@ priv fn salto(dir: f64) -> f64 { if dir == 0.0 { LONGE } else { 1.0 / dir.abs() 
 
 priv fn sinal(dir: f64) -> i64 { if dir > 0.0 { 1 } else { -1 } }
 
+/// Anda pelo raio de célula em célula e guarda em `MIRA` e `VAGA` o primeiro bloco achado.
+pub fn mirar(mut st: [f64], mundo: [u8]) {
+    let ox: f64 = st[X]
+    let oy: f64 = st[Y] + OLHOS
+    let oz: f64 = st[Z]
+    let dx: f64 = -st[GIRO].sin() * st[INCLINACAO].cos()
+    let dy: f64 = st[INCLINACAO].sin()
+    let dz: f64 = -st[GIRO].cos() * st[INCLINACAO].cos()
+    let c: Celula = Celula { x: ox.floor().to_i64(), y: oy.floor().to_i64(), z: oz.floor().to_i64() }
+    let antes: Celula = c
+    let tx: f64 = primeira(ox, dx)
+    let ty: f64 = primeira(oy, dy)
+    let tz: f64 = primeira(oz, dz)
+    let t: f64 = 0.0
+    st[MIRA] = 0.0
+    while t <= ALCANCE {
+        if bloco(mundo, c.x, c.y, c.z) != AR {
+            st[MIRA] = 1.0
+            guardar(mut st, MIRA + 1, c)
+            guardar(mut st, VAGA, antes)
+            return
+        }
+        antes = c
+        if tx <= ty && tx <= tz {
+            t = tx
+            tx += salto(dx)
+            c.x += sinal(dx)
+        } else if ty <= tz {
+            t = ty
+            ty += salto(dy)
+            c.y += sinal(dy)
+        } else {
+            t = tz
+            tz += salto(dz)
+            c.z += sinal(dz)
+        }
+    }
+}
+
 priv fn guardar(mut st: [f64], onde: u64, c: Celula) {
     st[onde] = c.x.to_f64()
     st[onde + 1] = c.y.to_f64()
