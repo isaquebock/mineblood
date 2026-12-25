@@ -82,3 +82,19 @@ test "quem cai da ilha volta ao centro" {
     andar(mut st, mut mundo, 4.0, 0.0, 0)
     assert st[X] == 64.5 && st[Y] > 10.0
 }
+
+test "minerar leva o bloco para a mochila" {
+    let mundo: Vec<u8> = piso()
+    let st: Vec<f64> = jogador(mundo)
+    st[INCLINACAO] = -1.5
+    andar(mut st, mut mundo, 0.3, 0.0, MINERAR)
+    assert bloco(mundo, 64, 10, 64) == ARGILA && st[PROGRESSO] > 0.5
+    let mudou: f64 = 0.0
+    for _ in 0..10 {
+        passo(mut st, mut mundo, 0.0, 0.0, MINERAR, 0.02)
+        mudou = mudou.max(st[MUDOU])
+    }
+    assert bloco(mundo, 64, 10, 64) == AR
+    assert st[MOCHILA + ARGILA.to_u64()] == 1.0
+    assert mudou == (indice(64, 10, 64) + 1).to_f64()
+}
