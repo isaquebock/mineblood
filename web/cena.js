@@ -360,6 +360,15 @@ export class Cena {
     for (const e of estilhacos) this.desenharSolto({ ...e, giro: girar(e.angulo, 0.6) });
   }
 
+  /** O bloco escolhido, no canto da tela. `golpe` vai de 1 a 0 a cada batida. */
+  desenharMao(lente, { tipo, golpe, ceu, quente }, sol) {
+    const { gl } = this;
+    gl.clear(gl.DEPTH_BUFFER_BIT);
+    this.prepararSoltos(lente, sol);
+    const arco = Math.sin(golpe * Math.PI);
+    this.desenharSolto({ tipo, centro: [0.62 - arco * 0.25, -0.52 + arco * 0.12, -1.05 - arco * 0.25], tamanho: 0.4, recorte: [-1, -1], giro: girar(0.15 + arco * 0.5, 0.35 - arco * 0.5), ceu, quente });
+  }
+
   marcar(camera, mira, progresso) {
     const { gl, linha } = this;
     gl.useProgram(linha.p);
