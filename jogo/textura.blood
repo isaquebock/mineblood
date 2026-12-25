@@ -87,3 +87,15 @@ priv fn cristal(u: f64, v: f64) -> [f64; 3] {
     if qual < 0.45 || borda < 0.09 { return clarear(basalto(u, v), 0.85) }
     misturar([255.0, 232.0, 150.0], [226.0, 128.0, 30.0], perto * 1.5 + (qual - 0.7) * 0.5)
 }
+
+/// Casca clara com sulcos em pé; no corte aparecem os anéis.
+priv fn tronco(u: f64, v: f64, parte: u64) -> [f64; 3] {
+    if parte != 0 {
+        let dx: f64 = u - 0.5
+        let dy: f64 = v - 0.5
+        let raio: f64 = (dx * dx + dy * dy).sqrt() * 9.0 + mancha(29, u, v, 5, 5) * 0.9
+        return clarear([222.0, 200.0, 164.0], if raio > 4.6 { 0.72 } else { 0.86 + (raio - raio.floor()) * 0.16 })
+    }
+    let fibra: f64 = mancha(30, u, v, 12, 2) * 0.7 + mancha(31, u, v, 26, 5) * 0.3
+    misturar([134.0, 112.0, 92.0], [226.0, 206.0, 174.0], (fibra - 0.2) * 1.7)
+}
