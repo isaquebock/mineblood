@@ -61,19 +61,28 @@ pub fn mover(mut st: [f64], mundo: [u8], frente: f64, lado: f64, pular: bool, co
     let dx: f64 = lado * cos - frente * sen
     let dz: f64 = -lado * sen - frente * cos
     let tamanho: f64 = (dx * dx + dz * dz).sqrt().max(1.0)
-    let rapidez: f64 = (if correr { 7.5 } else { 4.6 }) / tamanho
+    let nadando: bool = molhado(mundo, st[X], st[Y] + 0.6, st[Z])
+    let rapidez: f64 = (if correr { 7.5 } else { 4.6 }) * (if nadando { 0.6 } else { 1.0 }) / tamanho
     // No ar o jogador muda de direção mais devagar.
     let adesao: f64 = limitar(dt * (if st[NO_CHAO] == 1.0 { 14.0 } else { 4.0 }), 0.0, 1.0)
     st[VX] += (dx * rapidez - st[VX]) * adesao
     st[VZ] += (dz * rapidez - st[VZ]) * adesao
-    if pular && st[NO_CHAO] == 1.0 { st[VY] = PULO }
-    st[VY] = limitar(st[VY] - GRAVIDADE * dt, -40.0, 40.0)
+    if nadando {
+        st[VY] = limitar(st[VY] + (if pular { 16.0 } else { -7.0 }) * dt, -3.0, 3.5)
+    } else {
+        if pular && st[NO_CHAO] == 1.0 { st[VY] = PULO }
+        st[VY] = limitar(st[VY] - GRAVIDADE * dt, -40.0, 40.0)
+    }
 
     let vx: f64 = st[VX] * dt
-    let vy: f64 = st[VY] * dt
     let vz: f64 = st[VZ] * dt
-    if andar_eixo(mut st, mundo, X, vx) { st[VX] = 0.0 }
-    if andar_eixo(mut st, mundo, Z, vz) { st[VZ] = 0.0 }
+    let bateu_x: bool = andar_eixo(mut st, mundo, X, vx)
+    let bateu_z: bool = andar_eixo(mut st, mundo, Z, vz)
+    if bateu_x { st[VX] = 0.0 }
+    if bateu_z { st[VZ] = 0.0 }
+    // Na água, pular contra a margem dá impulso para sair.
+    if nadando && pular && (bateu_x || bateu_z) { st[VY] = PULO * 0.85 }
+    let vy: f64 = st[VY] * dt
     st[NO_CHAO] = 0.0
     if andar_eixo(mut st, mundo, Y, vy) {
         if vy < 0.0 { st[NO_CHAO] = 1.0 }
