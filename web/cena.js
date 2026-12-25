@@ -228,6 +228,15 @@ export class Cena {
     gl.bindVertexArray(null);
   }
 
+  /** O mar em volta do mundo, até sumir na névoa. */
+  criarMar() {
+    const a = -NEVOA[1] - 8, b = LADO - a, y = MAR + 1, dados = [];
+    for (const [x0, z0, x1, z1] of [[a, a, b, 0], [a, LADO, b, b], [a, 0, 0, LADO], [LADO, 0, b, LADO]]) {
+      for (const [x, z] of [[x0, z0], [x0, z1], [x1, z1], [x1, z0]]) dados.push(x, y, z, 2, AGUA, 3, 1, 0);
+    }
+    this.trocarMalha('mar', new Float32Array(dados), 16, [LADO / 2, LADO / 2], true);
+  }
+
   /** Garante índices para `n` quadrados; todas as malhas usam o mesmo buffer. */
   garantirIndices(n) {
     if (n <= this.quadrados) return;
