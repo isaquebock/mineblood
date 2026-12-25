@@ -17,6 +17,7 @@ const canvas = $('tela');
 const teclas = new Set();
 const toques = new Set(); // o que foi apertado desde o último passo, mesmo que já solto
 let blood, cena, st, mundo, malha;
+let estilhacos = [], golpe = 0;
 let semente = 0, mudancas = {};
 let jogando = false, antes = 0, salvoEm = 0;
 
