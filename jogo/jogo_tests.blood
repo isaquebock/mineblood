@@ -40,3 +40,10 @@ test "gera sempre a mesma ilha para a mesma semente" {
     assert bloco(a, 63, topo(a, 63, 64), 64) == MUSGO
     assert topo(a, 63, 0) == -1
 }
+
+test "ruído fica entre 0 e 1" (seed: u64, mut random: std.Tape) {
+    let x: f64 = random.pick(100_000).to_f64() / 100.0
+    let y: f64 = random.pick(100_000).to_f64() / 100.0
+    let r: f64 = ruido(random.pick(1_000_000).to_u32(), x, y, x - y)
+    assert r >= 0.0 && r <= 1.0
+}
