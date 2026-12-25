@@ -3,9 +3,10 @@ import { eixos, perspectiva, vezes, visao } from './matriz.js';
 
 const CAMPO = 1.25;
 const NUMEROS = 8; // por vértice, como POR_VERTICE em jogo/malha.blood
-
-export const CORES = ['#000000', '#3fae9a', '#b5482f', '#4b3a5e', '#ffb638', '#ead9bd', '#ff6f7d', '#8a2436', '#fff0a8'];
 const paleta = new Float32Array(CORES.flatMap((c) => [1, 3, 5].map((i) => (parseInt(c.slice(i, i + 2), 16) / 255) ** 2.2)));
+
+const LADO = 256, PEDACO = 16, MAR = 20, AGUA = 10;
+const NEVOA = [70, 135];
 
 const LUZ_DO_DIA = `
 vec3 ceuEm(vec3 d, float sol) {
