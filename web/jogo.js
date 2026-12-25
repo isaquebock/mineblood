@@ -155,6 +155,16 @@ function luzEm(x, y, z) {
   return { ceu: Math.max(ceu, 0.25), quente };
 }
 
+function soltarEstilhacos([x, y, z], tipo, quantos) {
+  const luz = luzEm(x + 0.5, y + 1, z + 0.5);
+  for (let i = 0; i < quantos; i++) {
+    const s = () => Math.random();
+    const centro = [x + 0.15 + s() * 0.7, y + 0.15 + s() * 0.7, z + 0.15 + s() * 0.7];
+    const v = [(s() - 0.5) * 3, 1 + s() * 3, (s() - 0.5) * 3];
+    estilhacos.push({ tipo, centro, v, tamanho: 0.07 + s() * 0.09, recorte: [s() * 0.8, s() * 0.8], angulo: s() * 6, resta: 0.5 + s() * 0.5, ...luz });
+  }
+}
+
 const apertada = (tecla) => teclas.has(tecla) || toques.has(tecla);
 const eixo = (menos, mais) => apertada(mais) - apertada(menos);
 
