@@ -1,0 +1,7 @@
+/// Um passo da simulação.
+namespace voxel
+
+pub const PULAR: u32 = 1
+pub const MINERAR: u32 = 2
+pub const CONSTRUIR: u32 = 4
+pub const CORRER: u32 = 8
