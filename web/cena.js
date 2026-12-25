@@ -112,3 +112,35 @@ const LINHA_FS = `#version 300 es
 precision highp float;
 uniform vec4 tinta; out vec4 cor;
 void main() { cor = tinta; }`;
+
+export class Cena {
+  constructor(canvas) {
+    this.canvas = canvas;
+    const gl = this.gl = canvas.getContext('webgl2', { antialias: true });
+    if (!gl) throw new Error('este navegador não tem WebGL 2');
+    this.blocos = this.programa(BLOCO_VS, BLOCO_FS, ['camera', 'paleta', 'olho', 'sol', 'tempo']);
+    this.ceu = this.programa(CEU_VS, CEU_FS, ['direita', 'cima', 'tras', 'abertura', 'sol', 'hora']);
+    this.linha = this.programa(LINHA_VS, LINHA_FS, ['camera', 'celula', 'folga', 'tinta']);
+    this.vazio = gl.createVertexArray();
+    this.malhas = new Map();
+    this.indices = gl.createBuffer();
+    this.quadrados = 0;
+    this.criarCubo();
+    gl.enable(gl.CULL_FACE);
+  }
+
+  programa(vs, fs, nomes) {
+    const { gl } = this;
+    const p = gl.createProgram();
+    for (const [tipo, fonte] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) {
+      const s = gl.createShader(tipo);
+      gl.shaderSource(s, fonte);
+      gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+      gl.attachShader(p, s);
+    }
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+    return { p, ...Object.fromEntries(nomes.map((n) => [n, gl.getUniformLocation(p, n)])) };
+  }
+}
