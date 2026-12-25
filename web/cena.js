@@ -201,4 +201,22 @@ export class Cena {
     gl.viewport(0, 0, l, a);
     return l / Math.max(a, 1);
   }
+
+  marcar(camera, mira, progresso) {
+    const { gl, linha } = this;
+    gl.useProgram(linha.p);
+    gl.uniformMatrix4fv(linha.camera, false, camera);
+    gl.uniform3fv(linha.celula, mira);
+    gl.bindVertexArray(this.cubo);
+    gl.uniform1f(linha.folga, 1.006);
+    gl.uniform4f(linha.tinta, 1, 0.95, 0.85, 1);
+    gl.drawArrays(gl.LINES, 0, 24);
+    if (progresso > 0) {
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      gl.uniform4f(linha.tinta, 1, 0.9, 0.7, progresso * 0.6);
+      gl.drawArrays(gl.TRIANGLES, 24, 36);
+      gl.disable(gl.BLEND);
+    }
+  }
 }
