@@ -1,0 +1,14 @@
+/// Minerar, construir e fabricar.
+namespace voxel
+
+/// Segundos para quebrar um bloco.
+pub fn dureza(tipo: u8) -> f64 {
+    match tipo {
+        6 => 0.15,
+        1 | 2 => 0.4,
+        5 => 0.6,
+        8 => 0.3,
+        4 => 1.3,
+        _ => 0.9,
+    }
+}
