@@ -19,17 +19,24 @@ priv fn mudar(mut st: [f64], mut mundo: [u8], c: Celula, novo: u8, mexido: u8) {
     st[TIPO_MUDOU] = mexido.to_f64()
 }
 
-/// Gasta o bloco mirado; quando ele quebra, vai para a mochila.
+/// Se o buraco aberto em `c` se enche: há água em cima ou de um dos lados.
+priv fn encharca(mundo: [u8], c: Celula) -> bool {
+    bloco(mundo, c.x, c.y + 1, c.z) == AGUA || bloco(mundo, c.x + 1, c.y, c.z) == AGUA || bloco(mundo, c.x - 1, c.y, c.z) == AGUA
+        || bloco(mundo, c.x, c.y, c.z + 1) == AGUA || bloco(mundo, c.x, c.y, c.z - 1) == AGUA
+}
+
+/// Gasta o bloco mirado; quando ele quebra, vai para a mochila. O fundo do mundo não quebra.
 pub fn minerar(mut st: [f64], mut mundo: [u8], dt: f64) {
     if st[MIRA] == 0.0 { return }
     let c: Celula = celula_em(st, MIRA + 1)
+    if c.y == 0 { return }
     let tipo: u8 = bloco(mundo, c.x, c.y, c.z)
     st[PROGRESSO] += dt / dureza(tipo)
     if st[PROGRESSO] < 1.0 { return }
     st[PROGRESSO] = 0.0
     st[MIRA] = 0.0
     st[MOCHILA + tipo.to_u64()] += 1.0
-    mudar(mut st, mut mundo, c, AR, tipo)
+    mudar(mut st, mut mundo, c, if encharca(mundo, c) { AGUA } else { AR }, tipo)
 }
 
 /// Põe o bloco escolhido na vaga mirada, se o jogador tem um e não está no lugar.
