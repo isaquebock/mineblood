@@ -149,6 +149,25 @@ void main() {
   cor = vec4(0.05, 0.02, 0.05, fenda * 0.85);
 }`;
 
+// Cubos soltos: os estilhaços e o bloco na mão.
+const SOLTO_VS = `#version 300 es
+layout(location=0) in vec3 pos;
+uniform mat4 camera; uniform vec3 centro; uniform float tamanho; uniform vec2 recorte; uniform mat3 giro;
+out vec2 uv; flat out int face;
+void main() {
+  face = (gl_VertexID - 24) / 6; // as faces vêm depois das 24 pontas de aresta
+  uv = recorte + (face < 2 ? pos.zy : face < 4 ? pos.xz : pos.xy) * (recorte.x < 0.0 ? 1.0 : 0.2);
+  gl_Position = camera * vec4(centro + giro * (pos - 0.5) * tamanho, 1.0);
+}`;
+
+const SOLTO_FS = `#version 300 es
+precision highp float;
+in vec2 uv; flat in int face;
+uniform int tipo; uniform float ceu, quente, sol;
+out vec4 cor;
+${LUZ_DO_BLOCO}
+void main() { cor = vec4(pow(iluminar(pele(tipo, face, uv), tipo, face, ceu, quente, sol), vec3(1.0 / 2.2)), 1.0); }`;
+
 export class Cena {
   constructor(canvas) {
     this.canvas = canvas;
