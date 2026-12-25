@@ -20,6 +20,6 @@ pub fn exportar_passo(mut st: [f64], mut mundo: [u8], frente: f64, lado: f64, bo
 pub fn exportar_fabricar(mut st: [f64]) -> u32 { if fabricar(mut st) { 1 } else { 0 } }
 
 @export("jogo_malhar")
-pub fn exportar_malhar(mundo: [u8], px: u32, pz: u32, mut saida: [f32]) -> u32 {
-    malhar(mundo, px.to_i64(), pz.to_i64(), mut saida)
+pub fn exportar_malhar(mundo: [u8], px: u32, pz: u32, agua: u32, mut saida: [f32]) -> u32 {
+    malhar(mundo, px.to_i64(), pz.to_i64(), agua != 0, mut saida)
 }

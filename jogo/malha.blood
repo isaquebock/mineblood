@@ -67,8 +67,9 @@ priv fn sombra_de_canto(mundo: [u8], fora: [i64; 3], u: u64, v: u64, du: i64, dv
 
 /// Escreve a malha do pedaço (`px`, `pz`) em `saida` e devolve quantos vértices ela tem.
 ///
+/// Com `so_agua`, só a superfície da água, que é desenhada por último; sem, todo o resto.
 /// Cada face são quatro vértices seguidos, no sentido anti-horário visto de fora.
-pub fn malhar(mundo: [u8], px: i64, pz: i64, mut saida: [f32]) -> u32 {
+pub fn malhar(mundo: [u8], px: i64, pz: i64, so_agua: bool, mut saida: [f32]) -> u32 {
     let x0: i64 = px * PEDACO
     let z0: i64 = pz * PEDACO
     let lanternas: Vec<Celula> = achar_lanternas(mundo, x0, z0)
@@ -77,12 +78,13 @@ pub fn malhar(mundo: [u8], px: i64, pz: i64, mut saida: [f32]) -> u32 {
         for z in z0..z0 + PEDACO {
             for x in x0..x0 + PEDACO {
                 let tipo: u8 = bloco(mundo, x, y, z)
-                if tipo == AR { continue }
+                if tipo == AR || (tipo == AGUA) != so_agua { continue }
                 for face in 0..6 {
                     let cel: [i64; 3] = [x, y, z]
                     let fora: [i64; 3] = cel
                     fora[face / 2] += if face % 2 == 0 { 1 } else { -1 }
-                    if !solido(mundo, fora) {
+                    let vizinho: u8 = bloco(mundo, fora[0], fora[1], fora[2])
+                    if vizinho == AR || vizinho == AGUA && !so_agua {
                         por_face(mundo, lanternas, cel, fora, face, tipo, n, mut saida)
                         n += 4
                     }
