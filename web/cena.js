@@ -355,6 +355,11 @@ export class Cena {
     gl.bindVertexArray(this.cubo);
   }
 
+  desenharEstilhacos(camera, estilhacos, sol) {
+    this.prepararSoltos(camera, sol);
+    for (const e of estilhacos) this.desenharSolto({ ...e, giro: girar(e.angulo, 0.6) });
+  }
+
   marcar(camera, mira, progresso) {
     const { gl, linha } = this;
     gl.useProgram(linha.p);
