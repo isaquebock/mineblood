@@ -170,4 +170,26 @@ export class Cena {
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.indices);
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, dados, gl.STATIC_DRAW);
   }
+
+  /** Troca a malha de um pedaço do mundo. `dados` é copiado para a placa de vídeo. */
+  trocarMalha(chave, dados, vertices) {
+    const { gl } = this;
+    this.garantirIndices(vertices / 4);
+    let m = this.malhas.get(chave);
+    if (!m) {
+      m = { vao: gl.createVertexArray(), vbo: gl.createBuffer() };
+      this.malhas.set(chave, m);
+      gl.bindVertexArray(m.vao);
+      gl.bindBuffer(gl.ARRAY_BUFFER, m.vbo);
+      [[3, 0], [4, 12], [1, 28]].forEach(([tamanho, inicio], i) => {
+        gl.enableVertexAttribArray(i);
+        gl.vertexAttribPointer(i, tamanho, gl.FLOAT, false, NUMEROS * 4, inicio);
+      });
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.indices);
+      gl.bindVertexArray(null);
+    }
+    gl.bindBuffer(gl.ARRAY_BUFFER, m.vbo);
+    gl.bufferData(gl.ARRAY_BUFFER, dados, gl.DYNAMIC_DRAW);
+    m.n = vertices / 4 * 6;
+  }
 }
