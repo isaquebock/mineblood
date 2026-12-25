@@ -7,3 +7,6 @@ pub fn raiz() -> u32 { TAMANHO.to_u32() }
 
 @export("jogo_gerar")
 pub fn exportar_gerar(mut mundo: [u8], semente: u32) { gerar(mut mundo, semente) }
+
+@export("jogo_novo_jogador")
+pub fn exportar_novo_jogador(mut st: [f64], mundo: [u8]) { novo_jogador(mut st, mundo) }
