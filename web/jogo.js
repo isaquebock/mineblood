@@ -38,3 +38,11 @@ function malhar(px, pz) {
 function malharTudo() {
   for (let z = 0; z < PEDACOS; z++) for (let x = 0; x < PEDACOS; x++) malhar(x, z);
 }
+
+/** Refaz os pedaços que enxergam a célula. Uma lanterna alcança mais longe que uma sombra. */
+function malharPerto(i, tipo) {
+  const x = i % LADO, z = Math.floor(i / LADO) % LADO, raio = tipo === LANTERNA ? 8 : 1;
+  const faixa = (v) => [Math.max(0, Math.floor((v - raio) / PEDACO)), Math.min(PEDACOS - 1, Math.floor((v + raio) / PEDACO))];
+  const [x0, x1] = faixa(x), [z0, z1] = faixa(z);
+  for (let pz = z0; pz <= z1; pz++) for (let px = x0; px <= x1; px++) malhar(px, pz);
+}
