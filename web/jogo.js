@@ -112,3 +112,13 @@ function escolher(tipo) {
   mostrarBarra();
   avisar(RECEITAS[tipo] ? `${NOMES[tipo]}: C fabrica com ${RECEITAS[tipo]}` : NOMES[tipo]);
 }
+
+function fabricar() {
+  const tipo = estado()[ESCOLHIDO];
+  if (!RECEITAS[tipo]) return avisar(`${NOMES[tipo]} não se fabrica. Escolha tijolo ou lanterna.`);
+  const deu = blood.jogo_fabricar(st.p, st.n);
+  mostrarBarra();
+  avisar(deu ? `Você fabricou 2 de ${NOMES[tipo].toLowerCase()}` : `Falta material: ${RECEITAS[tipo]}`);
+}
+
+// ── Laço principal ─────────────────────────────────────────────────────────────────────────
