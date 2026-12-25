@@ -1,0 +1,14 @@
+/// Ruído suave e repetível: a mesma semente sempre dá o mesmo valor.
+namespace voxel
+
+/// Um número de 0 a 1 para um ponto inteiro.
+@overflow(wrap)
+pub fn acaso(semente: u32, x: i64, y: i64, z: i64) -> f64 {
+    let a: u32 = (x + 4096).to_u32() * 374761393
+    let b: u32 = (y + 4096).to_u32() * 668265263
+    let c: u32 = (z + 4096).to_u32() * 2246822519
+    let h: u32 = (a ^ b ^ c) + semente * 3266489917
+    h = (h ^ h >> 15) * 2246822519
+    h = (h ^ h >> 13) * 3266489917
+    (h ^ h >> 16).to_f64() / 4294967296.0
+}
