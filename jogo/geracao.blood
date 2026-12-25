@@ -66,3 +66,10 @@ priv fn disco_de_coral(mut mundo: [u8], x: i64, y: i64, z: i64, raio: i64) {
         }
     }
 }
+
+/// Apaga o mundo e gera outro inteiro.
+pub fn gerar(mut mundo: [u8], semente: u32) {
+    for i in 0..CELULAS { mundo[i] = AR }
+    gerar_terreno(mut mundo, semente, 0, LX)
+    plantar(mut mundo, semente)
+}
