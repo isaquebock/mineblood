@@ -1,5 +1,5 @@
 // Liga a simulação em Blood ao navegador: entrada, relógio, mochila e mundo salvo.
-import { Cena, CORES } from './cena.js';
+import { Cena } from './cena.js';
 
 // As mesmas posições de jogo/estado.blood.
 const X = 0, Y = 1, Z = 2, GIRO = 6, INCLINACAO = 7, HORA = 9, MIRA = 10, PROGRESSO = 17, ESCOLHIDO = 18, MUDOU = 19, TIPO_MUDOU = 21, MOCHILA = 24;
@@ -84,17 +84,6 @@ function lerSalvo() {
 
 // ── Mochila ────────────────────────────────────────────────────────────────────────────────
 
-const vagas = NOMES.slice(1).map((nome, i) => {
-  const b = document.createElement('button');
-  b.className = 'vaga';
-  b.style.setProperty('--cor', CORES[i + 1]);
-  b.append(document.createElement('i'), document.createElement('span'));
-  b.addEventListener('click', () => { escolher(i + 1); b.blur(); });
-  b.title = nome;
-  $('barra').append(b);
-  return b;
-});
-
 /** Pinta a lateral do bloco num ícone. A textura começa de baixo, e a imagem, de cima. */
 function icone(texturas, tipo) {
   const c = document.createElement('canvas');
@@ -106,14 +95,27 @@ function icone(texturas, tipo) {
   return c;
 }
 
+let vagas = [];
+function criarBarra(texturas) {
+  vagas = NA_BARRA.map((tipo) => {
+    const b = document.createElement('button');
+    b.className = 'vaga';
+    b.title = NOMES[tipo];
+    b.append(icone(texturas, tipo), document.createElement('span'));
+    b.addEventListener('click', () => { escolher(tipo); b.blur(); });
+    $('barra').append(b);
+    return b;
+  });
+}
+
 function mostrarBarra() {
   const e = estado();
   vagas.forEach((b, i) => {
-    const n = e[MOCHILA + i + 1];
+    const n = e[MOCHILA + NA_BARRA[i]];
     b.lastChild.textContent = n;
     b.classList.toggle('vazia', n === 0);
-    b.setAttribute('aria-pressed', e[ESCOLHIDO] === i + 1);
-    b.setAttribute('aria-label', `${NOMES[i + 1]}: ${n}`);
+    b.setAttribute('aria-pressed', e[ESCOLHIDO] === NA_BARRA[i]);
+    b.setAttribute('aria-label', `${NOMES[NA_BARRA[i]]}: ${n}`);
   });
 }
 
@@ -303,6 +305,10 @@ try {
   st = reservar(blood.jogo_tamanho(), 8);
   mundo = reservar(CELULAS, 1);
   malha = reservar(MAIOR_MALHA, 4);
+  const texturas = reservar(blood.jogo_tamanho_das_texturas(), 1);
+  blood.jogo_pintar(texturas.p, texturas.n);
+  cena.usarTexturas(memoria(Uint8Array, texturas), LADO_TEXTURA);
+  criarBarra(memoria(Uint8Array, texturas));
   const salvo = lerSalvo();
   criarMundo(salvo);
   $('jogar').textContent = salvo ? 'Continuar' : 'Jogar';
