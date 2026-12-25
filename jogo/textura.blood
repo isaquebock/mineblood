@@ -146,3 +146,13 @@ priv fn neve(u: f64, v: f64) -> [f64; 3] {
     if qual > 0.96 { return [255.0, 255.0, 255.0] }
     misturar([206.0, 214.0, 238.0], [248.0, 246.0, 252.0], mancha(40, u, v, 5, 5) * 0.8 + mancha(41, u, v, 14, 14) * 0.3)
 }
+
+/// Quatro tábuas deitadas, com veios.
+priv fn tabua(u: f64, v: f64) -> [f64; 3] {
+    let fila: f64 = (v * 4.0).floor()
+    let y: f64 = v * 4.0 - fila
+    let emenda: f64 = (u - 0.2 - acaso(42, fila.to_i64(), 0, 0) * 0.6).abs()
+    if y < 0.08 || emenda < 0.012 { return [112.0, 82.0, 62.0] }
+    let veio: f64 = mancha(43, u, v, 4, 32) * 0.6 + mancha(44, u, v, 9, 48) * 0.4
+    clarear(misturar([184.0, 146.0, 108.0], [226.0, 194.0, 150.0], veio), 0.92 + acaso(45, fila.to_i64(), 0, 0) * 0.14)
+}
