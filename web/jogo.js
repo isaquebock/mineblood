@@ -132,13 +132,13 @@ function escolher(tipo) {
 
 function fabricar() {
   const tipo = estado()[ESCOLHIDO];
-  if (!RECEITAS[tipo]) return avisar(`${NOMES[tipo]} não se fabrica. Escolha tijolo ou lanterna.`);
+  if (!RECEITAS[tipo]) return avisar(`${NOMES[tipo]} não se fabrica. Escolha tábua, tijolo ou lanterna.`);
   const deu = blood.jogo_fabricar(st.p, st.n);
   mostrarBarra();
-  avisar(deu ? `Você fabricou 2 de ${NOMES[tipo].toLowerCase()}` : `Falta material: ${RECEITAS[tipo]}`);
+  avisar(deu ? `Você fabricou ${tipo === 12 ? 4 : 2} de ${NOMES[tipo].toLowerCase()}` : `Falta material: ${RECEITAS[tipo]}`);
 }
 
-// ── Laço principal ─────────────────────────────────────────────────────────────────────────
+// ── Efeitos ────────────────────────────────────────────────────────────────────────────────
 
 const apertada = (tecla) => teclas.has(tecla) || toques.has(tecla);
 const eixo = (menos, mais) => apertada(mais) - apertada(menos);
