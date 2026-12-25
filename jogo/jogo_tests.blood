@@ -120,3 +120,13 @@ test "construir gasta um bloco e encosta na face mirada" {
     assert bloco(mundo, 64, 11, 62) == TIJOLO
     assert st[MOCHILA + TIJOLO.to_u64()] == 0.0
 }
+
+test "não dá para construir dentro do próprio corpo" {
+    let mundo: Vec<u8> = piso()
+    let st: Vec<f64> = jogador(mundo)
+    st[ESCOLHIDO] = TIJOLO.to_f64()
+    st[MOCHILA + TIJOLO.to_u64()] = 3.0
+    st[INCLINACAO] = -1.5
+    andar(mut st, mut mundo, 0.5, 0.0, CONSTRUIR)
+    assert bloco(mundo, 64, 11, 64) == AR && st[MOCHILA + TIJOLO.to_u64()] == 3.0
+}
