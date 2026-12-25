@@ -32,7 +32,7 @@ pub const DURACAO_DO_DIA: f64 = 300.0
 
 pub fn limitar(v: f64, lo: f64, hi: f64) -> f64 { if v < lo { lo } else if v > hi { hi } else { v } }
 
-/// Coloca o jogador parado no alto do centro da ilha.
+/// Coloca o jogador parado no alto do centro do mundo.
 pub fn nascer(mut st: [f64], mundo: [u8]) {
     st[X] = (LX / 2).to_f64() + 0.5
     st[Y] = (topo(mundo, LX / 2, LZ / 2) + 1).to_f64()
