@@ -13,7 +13,7 @@ priv fn salto(dir: f64) -> f64 { if dir == 0.0 { LONGE } else { 1.0 / dir.abs() 
 
 priv fn sinal(dir: f64) -> i64 { if dir > 0.0 { 1 } else { -1 } }
 
-/// Anda pelo raio de célula em célula e guarda em `MIRA` e `VAGA` o primeiro bloco achado.
+/// Anda pelo raio de célula em célula e guarda em `MIRA` e `VAGA` o primeiro bloco achado, vendo através da água.
 pub fn mirar(mut st: [f64], mundo: [u8]) {
     let ox: f64 = st[X]
     let oy: f64 = st[Y] + OLHOS
@@ -29,7 +29,7 @@ pub fn mirar(mut st: [f64], mundo: [u8]) {
     let t: f64 = 0.0
     st[MIRA] = 0.0
     while t <= ALCANCE {
-        if bloco(mundo, c.x, c.y, c.z) != AR {
+        if tapa(bloco(mundo, c.x, c.y, c.z)) {
             st[MIRA] = 1.0
             guardar(mut st, MIRA + 1, c)
             guardar(mut st, VAGA, antes)
