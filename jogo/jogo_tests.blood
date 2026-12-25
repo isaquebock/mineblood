@@ -47,3 +47,11 @@ test "ruído fica entre 0 e 1" (seed: u64, mut random: std.Tape) {
     let r: f64 = ruido(random.pick(1_000_000).to_u32(), x, y, x - y)
     assert r >= 0.0 && r <= 1.0
 }
+
+test "o jogador fica em pé no chão" {
+    let mundo: Vec<u8> = piso()
+    let st: Vec<f64> = jogador(mundo)
+    st[Y] = 14.0
+    andar(mut st, mut mundo, 1.5, 0.0, 0)
+    assert (st[Y] - 11.0).abs() < 0.01 && st[NO_CHAO] == 1.0
+}
