@@ -92,7 +92,7 @@ void main() {
 const CEU_FS = `#version 300 es
 precision highp float;
 in vec2 tela;
-uniform vec3 direita, cima, tras; uniform vec2 abertura; uniform float sol, hora;
+uniform vec3 direita, cima, tras; uniform vec2 abertura; uniform float sol, hora, submerso;
 out vec4 cor;
 ${LUZ_DO_DIA}
 void main() {
@@ -116,6 +116,7 @@ void main() {
   float e = fract(sin(dot(g, vec3(12.9898, 78.233, 37.719))) * 43758.5453);
   float ponto = 1.0 - smoothstep(0.05, 0.13, length(fract(d * 60.0) - 0.5));
   c += ponto * step(0.93, e) * (1.0 - smoothstep(-0.2, 0.1, sol)) * smoothstep(0.0, 0.25, d.y);
+  if (submerso > 0.5) c = vec3(0.02, 0.14, 0.20) * (0.15 + 0.85 * smoothstep(-0.15, 0.3, sol));
   cor = vec4(pow(c, vec3(1.0 / 2.2)), 1.0);
 }`;
 
