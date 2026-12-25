@@ -99,3 +99,11 @@ priv fn tronco(u: f64, v: f64, parte: u64) -> [f64; 3] {
     let fibra: f64 = mancha(30, u, v, 12, 2) * 0.7 + mancha(31, u, v, 26, 5) * 0.3
     misturar([134.0, 112.0, 92.0], [226.0, 206.0, 174.0], (fibra - 0.2) * 1.7)
 }
+
+/// Pólipos de coral, cada um com um furo.
+priv fn coral(u: f64, v: f64) -> [f64; 3] {
+    let (perto, borda, qual) = pedrinhas(32, u, v, 7, 7)
+    let c: [f64; 3] = misturar([222.0, 74.0, 98.0], [255.0, 138.0, 128.0], qual)
+    if perto < 0.17 { return clarear(c, 0.58) }
+    clarear(c, 1.12 - perto * 0.4 - (if borda < 0.12 { 0.25 } else { 0.0 }))
+}
