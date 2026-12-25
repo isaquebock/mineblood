@@ -2,7 +2,9 @@
 
 Um jogo de blocos em primeira pessoa, escrito em [Blood](https://github.com/anomalyco/blood) e WebAssembly. Você explora serras, praias e cavernas, quebra blocos, constrói e fabrica.
 
-É um jogo original: nome, blocos, texturas e mundo são próprios. As texturas são pintadas por código, sem nenhum arquivo de imagem.
+> **Projeto de estudo.** Não tem nenhuma ligação com a Mojang nem com a Microsoft, e não é aprovado por elas. Minecraft é marca da Mojang. Este é um jogo original: nome, código, blocos, texturas e mundo são próprios, e nada foi copiado do Minecraft.
+
+As texturas são pintadas por código, sem nenhum arquivo de imagem.
 
 > A Blood está em pré-alpha e muda sem compatibilidade. O projeto fixa a versão 0.0.21 em `workspace.blood`.
 
