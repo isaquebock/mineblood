@@ -107,3 +107,15 @@ priv fn coral(u: f64, v: f64) -> [f64; 3] {
     if perto < 0.17 { return clarear(c, 0.58) }
     clarear(c, 1.12 - perto * 0.4 - (if borda < 0.12 { 0.25 } else { 0.0 }))
 }
+
+/// Tijolos compridos em três fiadas.
+priv fn tijolo(u: f64, v: f64) -> [f64; 3] {
+    let fiada: f64 = (v * 3.0).floor()
+    let x: f64 = u * 2.0 + (if fiada == 1.0 { 0.5 } else { 0.0 })
+    let y: f64 = v * 3.0 - fiada
+    let dentro_x: f64 = x - x.floor()
+    let grao: f64 = 0.9 + mancha(33, u, v, 22, 22) * 0.2
+    if dentro_x < 0.05 || y < 0.08 { return clarear([214.0, 190.0, 170.0], grao) }
+    let tom: f64 = acaso(34, volta(x.floor().to_i64(), 2), fiada.to_i64(), 0)
+    clarear(misturar([122.0, 34.0, 50.0], [164.0, 54.0, 60.0], tom), grao * (if y > 0.86 { 1.15 } else { 1.0 }))
+}
