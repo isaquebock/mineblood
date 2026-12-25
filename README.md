@@ -64,3 +64,9 @@ A Blood cuida de tudo que é jogo; o JavaScript só lê a entrada e desenha.
 | [`servidor/`](servidor/main.blood) | servidor de arquivos, também em Blood |
 
 O mundo e o estado do jogador são vetores na memória do WebAssembly, que o JavaScript lê direto. O mundo salvo guarda só a semente e os blocos mudados.
+
+## Testes
+
+```sh
+blood test jogo
+```
