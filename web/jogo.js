@@ -131,3 +131,18 @@ function olhar(dx, dy) {
   e[GIRO] = (e[GIRO] - dx) % (Math.PI * 2);
   e[INCLINACAO] = Math.max(-1.55, Math.min(1.55, e[INCLINACAO] - dy));
 }
+
+function passo(dt) {
+  olhar(eixo('ArrowLeft', 'ArrowRight') * dt * 2.2, eixo('ArrowUp', 'ArrowDown') * dt * 1.8);
+  const botoes = (apertada('Space') && PULAR) | (apertada('ShiftLeft') && CORRER)
+    | ((apertada('Mouse0') || apertada('KeyF')) && MINERAR) | ((apertada('Mouse2') || apertada('KeyG')) && CONSTRUIR);
+  blood.jogo_passo(st.p, st.n, mundo.p, mundo.n, eixo('KeyS', 'KeyW'), eixo('KeyA', 'KeyD'), botoes, dt);
+  toques.clear();
+  const e = estado();
+  if (e[MUDOU]) {
+    const i = e[MUDOU] - 1;
+    mudancas[i] = memoria(Uint8Array, mundo)[i];
+    malharPerto(i, e[TIPO_MUDOU]);
+    mostrarBarra();
+  }
+}
