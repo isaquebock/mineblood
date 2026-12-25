@@ -186,14 +186,16 @@ export class Cena {
     this.canvas = canvas;
     const gl = this.gl = canvas.getContext('webgl2', { antialias: true });
     if (!gl) throw new Error('este navegador não tem WebGL 2');
-    this.blocos = this.programa(BLOCO_VS, BLOCO_FS, ['camera', 'paleta', 'olho', 'sol', 'tempo']);
-    this.ceu = this.programa(CEU_VS, CEU_FS, ['direita', 'cima', 'tras', 'abertura', 'sol', 'hora']);
-    this.linha = this.programa(LINHA_VS, LINHA_FS, ['camera', 'celula', 'folga', 'tinta']);
+    this.blocos = this.programa(BLOCO_VS, BLOCO_FS, ['camera', 'olho', 'sol', 'tempo', 'submerso']);
+    this.ceu = this.programa(CEU_VS, CEU_FS, ['direita', 'cima', 'tras', 'abertura', 'sol', 'hora', 'submerso']);
+    this.linha = this.programa(LINHA_VS, LINHA_FS, ['camera', 'celula', 'progresso']);
+    this.solto = this.programa(SOLTO_VS, SOLTO_FS, ['camera', 'centro', 'tamanho', 'recorte', 'giro', 'tipo', 'ceu', 'quente', 'sol']);
     this.vazio = gl.createVertexArray();
     this.malhas = new Map();
     this.indices = gl.createBuffer();
     this.quadrados = 0;
     this.criarCubo();
+    this.criarMar();
     gl.enable(gl.CULL_FACE);
   }
 
