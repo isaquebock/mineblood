@@ -45,10 +45,11 @@ pub fn construir(mut st: [f64], mut mundo: [u8]) {
     let guardado: u64 = MOCHILA + tipo.to_u64()
     if st[MIRA] == 0.0 || st[RECARGA] > 0.0 || st[guardado] < 1.0 { return }
     let c: Celula = celula_em(st, VAGA)
-    if !dentro(c.x, c.y, c.z) || bloco(mundo, c.x, c.y, c.z) != AR { return }
+    if !dentro(c.x, c.y, c.z) || tapa(bloco(mundo, c.x, c.y, c.z)) { return }
+    let havia: u8 = bloco(mundo, c.x, c.y, c.z)
     por(mut mundo, c.x, c.y, c.z, tipo)
     if colide(mundo, st[X], st[Y], st[Z]) {
-        por(mut mundo, c.x, c.y, c.z, AR)
+        por(mut mundo, c.x, c.y, c.z, havia)
         return
     }
     st[guardado] -= 1.0
