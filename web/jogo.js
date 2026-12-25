@@ -194,8 +194,19 @@ function passo(dt) {
   blood.jogo_passo(st.p, st.n, mundo.p, mundo.n, eixo('KeyS', 'KeyW'), eixo('KeyA', 'KeyD'), botoes, dt);
   toques.clear();
   const e = estado();
+  const batendo = e[PROGRESSO] > 0;
+  golpe = Math.max(0, golpe - dt * 4);
+  if (batendo && golpe === 0) {
+    golpe = 1;
+    const c = e.slice(MIRA + 1, MIRA + 4);
+    soltarEstilhacos(c, blocoEm(...c), 3);
+  }
+  moverEstilhacos(dt);
   if (e[MUDOU]) {
     const i = e[MUDOU] - 1;
+    const c = [i % LADO, Math.floor(i / (LADO * LADO)), Math.floor(i / LADO) % LADO];
+    golpe = 1;
+    if (!solido(...c)) soltarEstilhacos(c, e[TIPO_MUDOU], 22);
     mudancas[i] = memoria(Uint8Array, mundo)[i];
     malharPerto(i, e[TIPO_MUDOU]);
     mostrarBarra();
