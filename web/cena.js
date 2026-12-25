@@ -212,12 +212,13 @@ export class Cena {
     return { p, ...Object.fromEntries(nomes.map((n) => [n, gl.getUniformLocation(p, n)])) };
   }
 
-  /** As 12 arestas e as 6 faces de um cubo, para marcar o bloco mirado. */
+  /** As 12 arestas e as 6 faces de um cubo, com as faces na mesma ordem da malha. */
   criarCubo() {
     const { gl } = this;
     const c = (i) => [i & 1, i >> 1 & 1, i >> 2 & 1];
     const arestas = [0, 1, 2, 3, 4, 5, 6, 7, 0, 2, 1, 3, 4, 6, 5, 7, 0, 4, 1, 5, 2, 6, 3, 7];
-    const faces = [0, 4, 6, 0, 6, 2, 1, 3, 7, 1, 7, 5, 0, 1, 5, 0, 5, 4, 2, 6, 7, 2, 7, 3, 0, 2, 3, 0, 3, 1, 4, 5, 7, 4, 7, 6];
+    // Duas diagonais por face: +x, -x, +y, -y, +z, -z.
+    const faces = [1, 3, 7, 1, 7, 5, 0, 4, 6, 0, 6, 2, 2, 6, 7, 2, 7, 3, 0, 1, 5, 0, 5, 4, 4, 5, 7, 4, 7, 6, 0, 2, 3, 0, 3, 1];
     this.cubo = gl.createVertexArray();
     gl.bindVertexArray(this.cubo);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
