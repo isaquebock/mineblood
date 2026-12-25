@@ -43,8 +43,9 @@ out vec3 lugar; out float canto; out float ceu; out float quente;
 flat out int face; flat out int tipo;
 void main() {
   lugar = pos; face = int(dados.x); tipo = int(dados.y);
+  if (tipo == ${AGUA} && face == 2) lugar.y -= 0.12;
   canto = dados.z / 3.0; ceu = dados.w; quente = lampada;
-  gl_Position = camera * vec4(pos, 1.0);
+  gl_Position = camera * vec4(lugar, 1.0);
 }`;
 
 const BLOCO_FS = `#version 300 es
