@@ -49,6 +49,11 @@ priv fn andar_eixo(mut st: [f64], mundo: [u8], eixo: u64, distancia: f64) -> boo
     false
 }
 
+/// Se este ponto está dentro da água.
+pub fn molhado(mundo: [u8], x: f64, y: f64, z: f64) -> bool {
+    bloco(mundo, x.floor().to_i64(), y.floor().to_i64(), z.floor().to_i64()) == AGUA
+}
+
 /// Aplica a direção pedida, a gravidade e o pulo durante `dt` segundos.
 pub fn mover(mut st: [f64], mundo: [u8], frente: f64, lado: f64, pular: bool, correr: bool, dt: f64) {
     let sen: f64 = st[GIRO].sin()
