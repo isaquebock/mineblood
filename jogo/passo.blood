@@ -5,3 +5,24 @@ pub const PULAR: u32 = 1
 pub const MINERAR: u32 = 2
 pub const CONSTRUIR: u32 = 4
 pub const CORRER: u32 = 8
+
+/// Avança `dt_bruto` segundos com os botões apertados.
+pub fn passo(mut st: [f64], mut mundo: [u8], frente: f64, lado: f64, botoes: u32, dt_bruto: f64) {
+    let dt: f64 = limitar(dt_bruto, 0.0, 0.05)
+    st[MUDOU] = 0.0
+    st[RECARGA] = limitar(st[RECARGA] - dt, 0.0, 1.0)
+    st[HORA] = (st[HORA] + dt / DURACAO_DO_DIA) % 1.0
+    mover(mut st, mundo, limitar(frente, -1.0, 1.0), limitar(lado, -1.0, 1.0), botoes & PULAR != 0, botoes & CORRER != 0, dt)
+    if st[Y] < -30.0 { nascer(mut st, mundo) }
+
+    let antes: Celula = celula_em(st, MIRA + 1)
+    let mirava: bool = st[MIRA] == 1.0
+    mirar(mut st, mundo)
+    let mesmo: bool = mirava && st[MIRA] == 1.0 && celula_em(st, MIRA + 1) == antes
+    if !mesmo || botoes & MINERAR == 0 { st[PROGRESSO] = 0.0 }
+    if botoes & MINERAR != 0 {
+        minerar(mut st, mut mundo, dt)
+    } else if botoes & CONSTRUIR != 0 {
+        construir(mut st, mut mundo)
+    }
+}
