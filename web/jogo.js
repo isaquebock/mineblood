@@ -188,3 +188,5 @@ function pausar() {
   $('novo').hidden = false;
   $('menu').hidden = false;
 }
+
+$('jogar').addEventListener('click', comecar);
