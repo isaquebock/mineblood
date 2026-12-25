@@ -15,3 +15,16 @@ vec3 ceuEm(vec3 d, float sol) {
   vec3 baixo = mix(vec3(0.05, 0.025, 0.09), vec3(0.95, 0.66, 0.48), dia) + poente * vec3(0.45, 0.10, 0.02);
   return mix(baixo, alto, smoothstep(-0.1, 0.7, d.y));
 }`;
+
+const BLOCO_VS = `#version 300 es
+layout(location=0) in vec3 pos;
+layout(location=1) in vec4 dados; // face, tipo, canto, céu
+layout(location=2) in float lampada;
+uniform mat4 camera;
+out vec3 lugar; out float canto; out float ceu; out float quente;
+flat out int face; flat out int tipo;
+void main() {
+  lugar = pos; face = int(dados.x); tipo = int(dados.y);
+  canto = dados.z / 3.0; ceu = dados.w; quente = lampada;
+  gl_Position = camera * vec4(pos, 1.0);
+}`;
