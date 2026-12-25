@@ -46,3 +46,21 @@ Precisa de teclado e de um navegador com WebGL 2.
 | Lanterna | 1 cristal + 1 tronco | 2 |
 
 Um dia dura cinco minutos. Os cristais ficam no fundo da ilha, e quem cai dela volta ao centro. O mundo é salvo no navegador ao pausar e a cada cinco segundos.
+
+## Como funciona
+
+A Blood cuida de tudo que é jogo; o JavaScript só lê a entrada e desenha.
+
+| Arquivo | O que faz |
+|---|---|
+| [`jogo/mundo.blood`](jogo/mundo.blood) | o mundo, 128 × 64 × 128 blocos, um byte cada |
+| [`jogo/ruido.blood`](jogo/ruido.blood), [`geracao.blood`](jogo/geracao.blood) | a ilha, os cristais e as árvores, a partir de uma semente |
+| [`jogo/fisica.blood`](jogo/fisica.blood) | andar, pular, cair e bater nos blocos |
+| [`jogo/mira.blood`](jogo/mira.blood) | o bloco para onde o jogador olha |
+| [`jogo/acoes.blood`](jogo/acoes.blood) | minerar, construir e fabricar |
+| [`jogo/malha.blood`](jogo/malha.blood) | as faces visíveis, com sombra nos cantos e luz das lanternas |
+| [`jogo/exports.blood`](jogo/exports.blood) | as funções que o JavaScript chama |
+| [`web/`](web) | página, entrada e desenho em WebGL 2 |
+| [`servidor/`](servidor/main.blood) | servidor de arquivos, também em Blood |
+
+O mundo e o estado do jogador são vetores na memória do WebAssembly, que o JavaScript lê direto. O mundo salvo guarda só a semente e os blocos mudados.
