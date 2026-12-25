@@ -34,9 +34,9 @@ pub fn dentro(x: i64, y: i64, z: i64) -> bool {
 /// Posição da célula no buffer. Só vale para células dentro do mundo.
 pub fn indice(x: i64, y: i64, z: i64) -> u64 { (x + z * LX + y * LX * LZ).to_u64() }
 
-/// O bloco numa célula; fora do mundo é ar.
+/// O bloco numa célula. Em volta do mundo o mar continua; acima e abaixo é ar.
 pub fn bloco(mundo: [u8], x: i64, y: i64, z: i64) -> u8 {
-    if dentro(x, y, z) { mundo[indice(x, y, z)] } else { AR }
+    if dentro(x, y, z) { mundo[indice(x, y, z)] } else if y >= 0 && y <= MAR { AGUA } else { AR }
 }
 
 /// Se um bloco deste tipo segura o jogador e esconde o que está atrás.
