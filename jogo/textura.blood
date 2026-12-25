@@ -55,3 +55,5 @@ priv fn misturar(a: [f64; 3], b: [f64; 3], t: f64) -> [f64; 3] {
     let q: f64 = limitar(t, 0.0, 1.0)
     [entre(a[0], b[0], q), entre(a[1], b[1], q), entre(a[2], b[2], q)]
 }
+
+priv fn clarear(c: [f64; 3], k: f64) -> [f64; 3] { [c[0] * k, c[1] * k, c[2] * k] }
