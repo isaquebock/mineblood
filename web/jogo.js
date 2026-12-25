@@ -125,3 +125,9 @@ function fabricar() {
 
 const apertada = (tecla) => teclas.has(tecla) || toques.has(tecla);
 const eixo = (menos, mais) => apertada(mais) - apertada(menos);
+
+function olhar(dx, dy) {
+  const e = estado();
+  e[GIRO] = (e[GIRO] - dx) % (Math.PI * 2);
+  e[INCLINACAO] = Math.max(-1.55, Math.min(1.55, e[INCLINACAO] - dy));
+}
