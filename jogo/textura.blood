@@ -119,3 +119,11 @@ priv fn tijolo(u: f64, v: f64) -> [f64; 3] {
     let tom: f64 = acaso(34, volta(x.floor().to_i64(), 2), fiada.to_i64(), 0)
     clarear(misturar([122.0, 34.0, 50.0], [164.0, 54.0, 60.0], tom), grao * (if y > 0.86 { 1.15 } else { 1.0 }))
 }
+
+/// Uma brasa atrás de uma grade de madeira.
+priv fn lanterna(u: f64, v: f64) -> [f64; 3] {
+    let dx: f64 = (u - 0.5).abs()
+    let dy: f64 = (v - 0.5).abs()
+    if dx.max(dy) > 0.42 || (dx - dy).abs() < 0.035 { return clarear([116.0, 70.0, 48.0], 0.85 + mancha(35, u, v, 16, 16) * 0.3) }
+    misturar([255.0, 250.0, 205.0], [255.0, 176.0, 72.0], (dx * dx + dy * dy).sqrt() * 2.0)
+}
