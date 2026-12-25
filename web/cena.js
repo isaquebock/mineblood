@@ -168,6 +168,12 @@ out vec4 cor;
 ${LUZ_DO_BLOCO}
 void main() { cor = vec4(pow(iluminar(pele(tipo, face, uv), tipo, face, ceu, quente, sol), vec3(1.0 / 2.2)), 1.0); }`;
 
+/** Gira em torno do eixo y e depois do x. */
+function girar(y, x) {
+  const sy = Math.sin(y), cy = Math.cos(y), sx = Math.sin(x), cx = Math.cos(x);
+  return [cy, sx * sy, -cx * sy, 0, cx, sx, sy, -sx * cy, cx * cy];
+}
+
 export class Cena {
   constructor(canvas) {
     this.canvas = canvas;
