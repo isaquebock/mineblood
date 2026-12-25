@@ -27,3 +27,5 @@ pub const TIPO_MUDOU: u64 = 21
 /// Quantos blocos de cada tipo o jogador tem.
 pub const MOCHILA: u64 = 24
 pub const TAMANHO: u64 = 40
+
+pub const DURACAO_DO_DIA: f64 = 300.0
