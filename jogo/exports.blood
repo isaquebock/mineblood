@@ -10,3 +10,8 @@ pub fn exportar_gerar(mut mundo: [u8], semente: u32) { gerar(mut mundo, semente)
 
 @export("jogo_novo_jogador")
 pub fn exportar_novo_jogador(mut st: [f64], mundo: [u8]) { novo_jogador(mut st, mundo) }
+
+@export("jogo_passo")
+pub fn exportar_passo(mut st: [f64], mut mundo: [u8], frente: f64, lado: f64, botoes: u32, dt: f64) {
+    passo(mut st, mut mundo, frente, lado, botoes, dt)
+}
