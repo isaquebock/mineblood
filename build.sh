@@ -1,17 +1,17 @@
 #!/bin/sh
-# Gera dist/: o servidor e o jogo. Um build por vez: a Blood trava o workspace enquanto compila.
+# Builds dist/: the server and the game. One build at a time: Blood locks the workspace while it compiles.
 set -eu
 cd "$(dirname "$0")"
 export PATH="$HOME/.blood/bin:$PATH"
 mkdir -p dist/web
 
-blood build servidor.main -o dist/servidor
+blood build server.main -o dist/server
 
-# O clang da Apple não gera WebAssembly; no macOS usamos o LLVM do Homebrew.
+# Apple's clang cannot emit WebAssembly; on macOS we use Homebrew's LLVM.
 if command -v brew >/dev/null 2>&1; then
   : "${BLOOD_CC:=$(brew --prefix llvm)/bin/clang}"
   : "${BLOOD_WASM_LD:=$(brew --prefix lld)/bin/wasm-ld}"
   export BLOOD_CC BLOOD_WASM_LD
 fi
-blood build voxel.raiz --emit cdylib --target wasm32-unknown-unknown -o dist/web/jogo.wasm
+blood build game.raiz --emit cdylib --target wasm32-unknown-unknown -o dist/web/game.wasm
 cp web/* dist/web/

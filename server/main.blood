@@ -1,0 +1,55 @@
+/// Serves the game files on 127.0.0.1. `PORT` and `DIR` change the defaults.
+namespace server
+
+/// Only these files are served, so a URL never turns into a path on disk.
+priv fn files() -> Vec<(str, str, str)> {
+    [
+        ("/", "index.html", "text/html; charset=utf-8"),
+        ("/style.css", "style.css", "text/css; charset=utf-8"),
+        ("/game.js", "game.js", "text/javascript; charset=utf-8"),
+        ("/scene.js", "scene.js", "text/javascript; charset=utf-8"),
+        ("/matrix.js", "matrix.js", "text/javascript; charset=utf-8"),
+        ("/game.wasm", "game.wasm", "application/wasm"),
+    ]
+}
+
+layer Files(move dir: str): http.App needs { std.sys.Fs } {
+    fn routes(mut b: http.RouterBuilder) fails { http.RouteConflict } {
+        let list: Vec<(str, str, str)> = files()
+        for i in 0..list.len() { b.add_endpoint(http.get_route(list[i].0), i.to_u32())? }
+    }
+
+    fn handle(mut req: http.Request) -> http.Response {
+        if http.unmatched_response(req) is .Some(res) { return res }
+        let list: Vec<(str, str, str)> = files()
+        let i: u64 = req.route_id().to_u64()
+        let bytes: Vec<u8> = std.sys.Fs.read("$dir/${list[i].1}") catch {
+            std.sys.IoError { .. } => return http.Response.error_json(404, "missing", "run ./build.sh first"),
+        }
+        http.Response.bytes(200, move bytes).with_content_type(list[i].2).with_header("Cache-Control", "no-cache")
+    }
+}
+
+pub fn main() -> u8 {
+    provide { std.sys.Host } {
+        let text: str = std.sys.Env.var("PORT") ?? "3000"
+        let port: u64 = std.num.parse_u64(text) ?? 0
+        if port == 0 || port > 65535 {
+            std.sys.Stdio.eprintln("error: invalid PORT: $text")
+            return 2
+        }
+        let dir: str = std.sys.Env.var("DIR") ?? "dist/web"
+        try {
+            provide { Files(move dir) } {
+                std.sys.Stdio.eprintln("Voxel in Blood at http://127.0.0.1:$port")
+                http.serve(port.to_u16())?
+                0u8
+            }
+        } catch {
+            _ => {
+                std.sys.Stdio.eprintln("error: could not open port $port (already in use?)")
+                1u8
+            }
+        }
+    }
+}
