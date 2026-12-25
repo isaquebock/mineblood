@@ -12,3 +12,9 @@ pub fn dureza(tipo: u8) -> f64 {
         _ => 0.9,
     }
 }
+
+priv fn mudar(mut st: [f64], mut mundo: [u8], c: Celula, novo: u8, mexido: u8) {
+    por(mut mundo, c.x, c.y, c.z, novo)
+    st[MUDOU] = (indice(c.x, c.y, c.z) + 1).to_f64()
+    st[TIPO_MUDOU] = mexido.to_f64()
+}
