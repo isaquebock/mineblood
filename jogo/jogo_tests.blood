@@ -63,3 +63,14 @@ test "o jogador anda para a frente e para na parede" {
     andar(mut st, mut mundo, 2.0, 1.0, CORRER)
     assert st[Z] < 61.35 && st[Z] > 61.29
 }
+
+test "o pulo sobe um bloco, mas não dois" {
+    let mundo: Vec<u8> = piso()
+    let st: Vec<f64> = jogador(mundo)
+    let maior: f64 = 0.0
+    for _ in 0..60 {
+        passo(mut st, mut mundo, 0.0, 0.0, PULAR, 0.02)
+        maior = maior.max(st[Y])
+    }
+    assert maior > 12.05 && maior < 12.9
+}
