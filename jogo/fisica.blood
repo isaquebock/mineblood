@@ -1,0 +1,8 @@
+/// Movimento e colisão do jogador, uma caixa de 0,6 x 1,7 x 0,6 com `Y` nos pés.
+namespace voxel
+
+const MEIA_LARGURA: f64 = 0.3
+const ALTURA: f64 = 1.7
+pub const OLHOS: f64 = 1.55
+const GRAVIDADE: f64 = 25.0
+const PULO: f64 = 8.6
