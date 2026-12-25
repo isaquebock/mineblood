@@ -122,3 +122,6 @@ function fabricar() {
 }
 
 // ── Laço principal ─────────────────────────────────────────────────────────────────────────
+
+const apertada = (tecla) => teclas.has(tecla) || toques.has(tecla);
+const eixo = (menos, mais) => apertada(mais) - apertada(menos);
