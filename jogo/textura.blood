@@ -22,3 +22,31 @@ priv fn mancha(semente: u32, u: f64, v: f64, nu: i64, nv: i64) -> f64 {
 }
 
 priv fn volta(i: i64, n: i64) -> i64 { (i + n * 4) % n }
+
+/// Divide a textura em pedrinhas irregulares. Devolve a distância ao centro, à divisa, e um número da pedrinha.
+priv fn pedrinhas(semente: u32, u: f64, v: f64, nu: i64, nv: i64) -> (f64, f64, f64) {
+    let x: f64 = u * nu.to_f64()
+    let y: f64 = v * nv.to_f64()
+    let ix: i64 = x.floor().to_i64()
+    let iy: i64 = y.floor().to_i64()
+    let perto: f64 = 9.0
+    let segundo: f64 = 9.0
+    let qual: f64 = 0.0
+    for jy: i64 in -1..2 {
+        for jx: i64 in -1..2 {
+            let cx: i64 = volta(ix + jx, nu)
+            let cy: i64 = volta(iy + jy, nv)
+            let dx: f64 = (ix + jx).to_f64() + 0.15 + acaso(semente, cx, cy, 1) * 0.7 - x
+            let dy: f64 = (iy + jy).to_f64() + 0.15 + acaso(semente, cx, cy, 2) * 0.7 - y
+            let d: f64 = (dx * dx + dy * dy).sqrt()
+            if d < perto {
+                segundo = perto
+                perto = d
+                qual = acaso(semente, cx, cy, 3)
+            } else if d < segundo {
+                segundo = d
+            }
+        }
+    }
+    (perto, segundo - perto, qual)
+}
