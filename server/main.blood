@@ -41,7 +41,7 @@ pub fn main() -> u8 {
         let dir: str = std.sys.Env.var("DIR") ?? "dist/web"
         try {
             provide { Files(move dir) } {
-                std.sys.Stdio.eprintln("Voxel in Blood at http://127.0.0.1:$port")
+                std.sys.Stdio.eprintln("Mineblood at http://127.0.0.1:$port")
                 http.serve(port.to_u16())?
                 0u8
             }

@@ -1,4 +1,4 @@
-# Voxel in Blood
+# Mineblood
 
 A block game in first person, written in [Blood](https://github.com/anomalyco/blood) and WebAssembly. Explore mountains, beaches and caves, break blocks, build, and craft.
 
